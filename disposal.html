@@ -26,11 +26,40 @@ button.g{background:#fff;color:#000;border:1.5px solid #000;padding:6px 12px;fon
 .empty{padding:20px;text-align:center;opacity:.6}.note{opacity:.65;font-size:12px}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#000;color:#fff;padding:10px 18px;border-radius:99px;font-weight:700;z-index:9}
 details{margin-top:12px}summary{cursor:pointer;font-weight:700}
+/* AI recommendation */
+.hero{background:#000;color:#fff;border-color:#000;padding:26px;margin-bottom:14px;overflow:visible}
+.hero .pill{color:#000}
+.hero h2{font-size:30px;line-height:1.15;margin:12px 0 4px;font-weight:800}
+.hero .meta{opacity:.7;margin-bottom:12px}
+.hero p{margin:0 0 12px;max-width:80ch;line-height:1.5}
+.hero .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin:14px 0}
+.hero h4{margin:0 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+.hero ol,.hero ul{margin:0;padding-left:18px;line-height:1.5}
+.alts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:16px}
+.alt{background:#fff;color:#000;border-radius:14px;padding:12px}
+.alt b{display:block;margin:6px 0 2px}.alt small{opacity:.7;display:block;margin-bottom:4px}
+.hero button{background:#fff;color:#000}.hero button.g{background:transparent;color:#fff;border:1.5px solid #fff}
+.hero .foot{opacity:.6;font-size:12px;margin-top:14px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+.spin.dk{border-color:#000;border-top-color:transparent}
+#chatlog{max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;padding-right:4px}
+.msg{padding:10px 14px;border-radius:16px;max-width:85%;line-height:1.5;font-size:13px}
+.msg.user{align-self:flex-end;background:#000;color:#fff;border-bottom-right-radius:4px}
+.msg.assistant{align-self:flex-start;background:#f2f2f2;border-bottom-left-radius:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chatrow{display:flex;gap:8px}.chatrow input{flex:1}
 </style></head><body>
 <nav><b>ETP</b><a href="index.html">Home</a><a href="inspector.html">Inspector</a><a href="water.html">Water</a><a href="sludge.html">Sludge</a><a href="location.html">Locations</a><a href="request.html">Requests</a><a href="analysis.html">Analysis</a><a href="disposal.html" class="on">Disposal</a></nav>
 <main>
 <h1>Sludge disposal booking</h1>
 <p class="lead">Book a slot at an authorised disposal site. Only sites with an authorisation number can be booked. Sludge leaves your stock only when you confirm the delivery.</p>
+<div id="ai"></div>
+<div class="card" style="margin-bottom:14px"><h3>Muk AI · ask anything about your sludge</h3>
+ <div class="chips" id="chips"></div>
+ <div id="chatlog"></div>
+ <div class="chatrow"><input id="chat_in" placeholder="e.g. How many days until I must dispose of the oldest batch?" onkeydown="if(event.key==='Enter')ask()"><button onclick="ask()">Ask</button></div>
+ <p class="note" style="margin-bottom:0">Answers use your live stock and bookings. Check legal details with KSPCB before acting.</p></div>
 <div class="kpis" id="kpis"><div class="empty">Loading…</div></div>
 <div class="grid">
  <div class="card"><h3>Book a slot</h3>
@@ -54,6 +83,8 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:700}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const FIREBASE={apiKey:"AIzaSyCeFqZ2VF1E1YK02_eBcwK200iSjF6zQ4I",authDomain:"comedykars.firebaseapp.com",projectId:"comedykars",storageBucket:"comedykars.firebasestorage.app",messagingSenderId:"675523820493",appId:"1:675523820493:web:f39e101544c0f973b82284"};
+const GROQ_KEY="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"; // move to a backend before sharing this file
+const GROQ_MODEL="openai/gpt-oss-120b";
 const db=(firebase.initializeApp(FIREBASE),firebase.firestore());
 const $=id=>document.getElementById(id),f1=x=>(+x).toFixed(1),DAY=864e5,sum=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -71,9 +102,89 @@ const stock=()=>docs.filter(x=>!x.dispatched_at).sort((a,b)=>a.t-b.t);
 const booked=()=>bks.filter(b=>b.status==="booked");
 const availKg=()=>Math.max(0,sum(stock(),x=>x.cake_kg)-sum(booked(),b=>b.quantity_kg));
 
+/* ---------- Groq: where to send / reuse the sludge (Mangaluru) ---------- */
+let ai={s:"idle"},aiTimer;
+const sig=()=>{const st=stock();return st.length+"|"+f1(sum(st,x=>x.cake_kg))+"|"+st.map(x=>x.id).slice(-3).join(",")+"|"+sites.map(s=>s.id+(s.licence_no||"")+(s.capacity_kg_day||"")).join(",")};
+function aiContext(){const st=stock();return{
+ total_cake_kg:+f1(sum(st,x=>x.cake_kg)),available_to_book_kg:+f1(availKg()),batches_in_storage:st.length,
+ batches:st.slice(-6).map(x=>({id:x.load_id||x.id,industry:x.industry_id,cake_kg:x.cake_kg,dry_kg:x.dry_kg,composition_kg:x.composition_kg,chemicals_dosed:!!x.chem_dosed,
+  biofilter_suitable:x.biofilter?.suitable,failed_checks:(x.biofilter?.checks||[]).filter(c=>!c.pass).map(c=>`${c.name}: ${c.value} (limit ${c.rule})`),verdict:x.biofilter?.verdict})),
+ listed_sites:sites.map(s=>({name:(s.name||"").trim(),type:s.type,area:s.area,authorisation_no:s.licence_no||null,capacity_kg_per_day:s.capacity_kg_day,demo_placeholder:!!s.demo,
+  already_booked_kg_today_onwards:+f1(sum(booked().filter(b=>b.site_id===s.id),b=>b.quantity_kg))}))}}
+const SYS=`You advise an effluent treatment plant (ETP) near Mangaluru (Dakshina Kannada, Karnataka, India) on where to dump or reuse its chemical sludge cake.
+Use the batch data given: cake quantity, composition (Fe(OH)3, oil, TSS, polymer), and failed checks such as oil & grease or phenol.
+Rules:
+- Treat sludge with failed oil/phenol checks as hazardous ETP sludge under India's Hazardous and Other Wastes Rules, 2016. Legal routes are: secure landfill at an authorised TSDF, co-processing in a cement kiln, or an authorised recycler. Reuse (e.g. co-composting, brick or construction use) is only acceptable if the checks pass; say so plainly when they do not.
+- FIRST choose from "listed_sites" (the operator's own disposal sites from their database). Pick the best one for this sludge by site type vs the failed checks, authorisation_no present, and capacity_kg_per_day vs available_to_book_kg (a site whose daily capacity is smaller just needs several days; say so). Skip sites with no authorisation_no. When you pick a listed site, copy its name EXACTLY and set from_list to true. If it is demo_placeholder, say in "cautions" that it is a demo entry and must be replaced by a real KSPCB-authorised site.
+- Only when no listed site is legally suitable, or as alternatives, recommend real, well-known options (from_list false) in or near Mangaluru / coastal Karnataka (e.g. cement plants that co-process waste, the TSDF serving Karnataka, KSPCB Mangaluru regional office for the authorised list). If you are not sure a named facility exists or is authorised for this waste, give the facility TYPE and area instead of a name and set confidence to "low". Never invent authorisation numbers, phone numbers or addresses.
+- Give one clear top recommendation, then up to 3 alternatives (mix of dispose and reuse where legal).
+Reply ONLY with JSON: {"top":{"name":str,"kind":"Dispose"|"Reuse","type":str,"area":str,"why":str (2-3 sentences, cite the actual numbers),"steps":[str,...max 4],"cautions":[str,...max 3],"confidence":"high"|"medium"|"low","from_list":true|false},"alternatives":[{"from_list":true|false,"name":str,"kind":"Dispose"|"Reuse","area":str,"why":str (1 sentence)}]}`;
+async function advise(force){
+ const st=stock();if(!st.length){ai={s:"none"};return renderAI()}
+ const s=sig();if(!force&&ai.sig===s&&ai.s!=="err")return;
+ if(!force){const c=localStorage.getItem("adv:"+s);if(c){try{ai={s:"ok",sig:s,d:JSON.parse(c)};return renderAI()}catch{}}}
+ ai={s:"load",sig:s};renderAI();
+ try{
+  const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+GROQ_KEY},
+   body:JSON.stringify({model:GROQ_MODEL,temperature:.3,max_completion_tokens:3000,reasoning_effort:"low",response_format:{type:"json_object"},
+    messages:[{role:"system",content:SYS},{role:"user",content:JSON.stringify(aiContext())}]})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error?.message||("HTTP "+r.status));
+  const txt=(j.choices?.[0]?.message?.content||"").replace(/```json|```/g,"").trim(),d=JSON.parse(txt);
+  if(!d.top)throw new Error("No recommendation returned");
+  localStorage.setItem("adv:"+s,JSON.stringify(d));ai={s:"ok",sig:s,d};
+ }catch(e){ai={s:"err",sig:s,m:e.message}}
+ renderAI()}
+const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join("");
+function renderAI(){const el=$("ai");
+ if(ai.s==="none"){el.innerHTML='<div class="card hero"><span class="pill ok">TOP RECOMMENDATION</span><h2>No sludge in stock</h2><p>Once cake is stored, you will see the best place in Mangaluru to dispose of or reuse it here.</p></div>';return}
+ if(ai.s==="load"||ai.s==="idle"){el.innerHTML='<div class="card hero"><span class="pill ok">TOP RECOMMENDATION</span><h2><span class="spin"></span>Finding the best place in Mangaluru…</h2><p>Reading your sludge analysis and checking disposal and reuse routes.</p></div>';return}
+ if(ai.s==="err"){el.innerHTML=`<div class="card hero"><span class="pill bad">COULD NOT LOAD</span><h2>Recommendation unavailable</h2><p>${esc(ai.m)}</p><button onclick="advise(true)">Try again</button></div>`;return}
+ const t=ai.d.top,kc=t.kind==="Reuse"?"ok":"warn",cc={high:"ok",medium:"warn",low:"bad"}[t.confidence]||"warn";
+ el.innerHTML=`<div class="card hero">
+  <span class="pill ok">TOP RECOMMENDATION</span> <span class="pill ${kc}">${esc(t.kind).toUpperCase()}</span> <span class="pill ${cc}">CONFIDENCE: ${esc(t.confidence||"medium").toUpperCase()}</span> ${t.from_list?'<span class="pill ok">FROM YOUR SITES</span>':'<span class="pill warn">NOT IN YOUR SITES YET</span>'}
+  <h2>${esc(t.name)}</h2><div class="meta">${esc(t.type)}${t.area?" · "+esc(t.area):""}</div>
+  <p>${esc(t.why)}</p>
+  <div class="cols"><div><h4>What to do</h4><ol>${li(t.steps)}</ol></div><div><h4>Watch out</h4><ul>${li(t.cautions)}</ul></div></div>
+  <button onclick="useTop()">Use this for booking</button> <button class="g" onclick="advise(true)">Refresh advice</button>
+  ${(ai.d.alternatives||[]).length?`<div class="alts">${ai.d.alternatives.slice(0,3).map(a=>`<div class="alt"><span class="pill ${a.kind==="Reuse"?"ok":"warn"}">${esc(a.kind).toUpperCase()}</span>${a.from_list?' <span class="pill dk">YOUR SITE</span>':""}<b>${esc(a.name)}</b><small>${esc(a.area)}</small>${esc(a.why)}</div>`).join("")}</div>`:""}
+  <div class="foot">AI suggestion (Groq). Confirm the facility's current authorisation for this waste with the KSPCB Mangaluru regional office before booking.</div></div>`}
+function useTop(){const n=(ai.d?.top?.name||"").toLowerCase(),
+ nm=x=>(x.name||"").trim().toLowerCase(),
+ s=sites.find(x=>x.licence_no&&n&&nm(x)===n.trim())||sites.find(x=>x.licence_no&&n&&(nm(x).includes(n.trim())||n.includes(nm(x))));
+ if(!s)return toast("Add this site with its authorisation number first, then it can be booked");
+ $("s_site").value=s.id;fillSlots();$("s_qty").value=f1(Math.min(availKg(),s.capacity_kg_day||availKg()));
+ $("s_site").scrollIntoView({behavior:"smooth",block:"center"})}
+
+/* ---------- Muk AI chat ---------- */
+let chat=[],chatBusy=false;
+const CHIPS=["Which place in Mangaluru is best for this sludge?","Can I reuse this sludge?","How many days do I have left to dispose?","Summarise my bookings","Why did the biofilter check fail?"];
+$("chips").innerHTML=CHIPS.map((c,i)=>`<button class="g" onclick="ask(CHIPS[${i}])">${esc(c)}</button>`).join("");
+const CHAT_SYS=`You are Muk AI, the assistant inside an effluent treatment plant (ETP) app near Mangaluru, Karnataka, India. You help the operator manage chemical sludge cake: stock, storage limits, disposal bookings, where to dispose or reuse it, and why batches pass or fail checks (biofilter suitability: BOD/COD, salinity, oil & grease, heavy metals, phenol).
+Rules: answer from the JSON data given first and quote the real numbers. Be concise (short paragraphs or short lists, plain text, no markdown tables). For legal questions, refer to India's Hazardous and Other Wastes Rules, 2016 and the KSPCB Mangaluru regional office. Never invent facility names, authorisation numbers, phone numbers or addresses; if unsure, say so. If asked something unrelated to the plant, answer briefly or steer back.`;
+function chatContext(){const C=cfg(),st=stock(),old=st.length?st[0].t:null;
+ return{...aiContext(),storage_limit_days:C.max,days_left_before_limit:old?Math.floor(C.max-(Date.now()-old)/DAY):null,
+  booked_kg:+f1(sum(booked(),b=>b.quantity_kg)),disposed_kg:+f1(sum(bks.filter(b=>b.status==="disposed"),b=>b.disposed_kg)),
+  recent_bookings:bks.slice(0,10).map(b=>({date:b.date,slot:b.slot,site:b.site_name,quantity_kg:b.quantity_kg,vehicle:b.vehicle_no,status:b.status})),
+  top_recommendation:ai.d?.top||null,today:new Date().toISOString().slice(0,10)}}
+function renderChat(){const el=$("chatlog");
+ el.innerHTML=chat.length?chat.map(m=>`<div class="msg ${m.role}">${esc(m.content).replace(/\n/g,"<br>")}</div>`).join("")+(chatBusy?'<div class="msg assistant"><span class="spin dk"></span>Thinking…</div>':""):'<div class="note">Ask about your stock, bookings, storage deadline, or where and how to dispose of it.</div>';
+ el.scrollTop=el.scrollHeight}
+async function ask(q){q=(q||$("chat_in").value).trim();if(!q||chatBusy)return;
+ $("chat_in").value="";chat.push({role:"user",content:q});chatBusy=true;renderChat();
+ try{
+  const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+GROQ_KEY},
+   body:JSON.stringify({model:GROQ_MODEL,temperature:.4,max_completion_tokens:2000,reasoning_effort:"low",
+    messages:[{role:"system",content:CHAT_SYS+"\n\nCurrent data:\n"+JSON.stringify(chatContext())},...chat.slice(-10)]})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error?.message||("HTTP "+r.status));
+  chat.push({role:"assistant",content:(j.choices?.[0]?.message?.content||"").trim()||"I could not produce an answer. Try rephrasing."});
+ }catch(e){chat.push({role:"assistant",content:"Sorry, I could not reach Groq: "+e.message})}
+ chatBusy=false;renderChat()}
+renderChat();
+
 function refresh(){
  const st=stock(),C=cfg(),old=st.length?st[0].t:null,left=old?C.max-(Date.now()-old)/DAY:null,
   pc=left==null?["ok","NO STOCK"]:left<=7?["bad","URGENT"]:left<=21?["warn","SOON"]:["ok","OK"];
+ clearTimeout(aiTimer);aiTimer=setTimeout(()=>advise(false),900);
  $("kpis").innerHTML=[
   ["Cake ready to dispose",f1(availKg())+" kg",st.length+" batches in storage, minus booked"],
   ["Booked, not yet disposed",f1(sum(booked(),b=>b.quantity_kg))+" kg",booked().length+" bookings"],
