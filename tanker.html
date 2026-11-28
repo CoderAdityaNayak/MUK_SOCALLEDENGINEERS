@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tanker intake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #071b2b;
+    --teal: #167d8d;
+    --teal-dark: #0f6674;
+    --aqua: #b9e4e8;
+    --mist: #eeeeee;
+    --paper: var(--mist);
+    --panel: #ffffff;
+    --ink: var(--navy);
+    --muted: #4b6270;
+    --line: #d6edf0;
+    --edge: #6d9aa3;
+    --field: #f4fafb;
+    --accent-ink: #ffffff;
+    --ok: #0f6674;
+    --warn: #8a3a00;
+    --bad: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); }
+  body { margin: 0; color: var(--ink); font: 16px/1.5 "Nunito", "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; padding: 36px 24px 64px; }
+  h1 { margin: 0 0 6px; font-size: 2rem; font-weight: 800; letter-spacing: -0.01em; }
+  .lede { margin: 0 0 24px; color: var(--muted); max-width: 62ch; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
+  #controls { display: flex; flex-direction: column; gap: 14px; }
+  .side { display: flex; flex-direction: column; gap: 16px; }
+  @media (min-width: 921px) { .side { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; padding: 2px; } }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 2px 12px rgba(7, 27, 43, .05); }
+
+  /* toolbar */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 12px 20px; justify-content: space-between; align-items: center; padding: 14px 18px; }
+  .tb-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .tb-title { font-weight: 700; margin-right: 4px; }
+
+  /* accordion */
+  details.acc { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 2px 12px rgba(7, 27, 43, .05); }
+  details.acc > summary { list-style: none; display: flex; align-items: center; gap: 14px; padding: 16px 20px; cursor: pointer; border-radius: 20px; }
+  details.acc > summary::-webkit-details-marker { display: none; }
+  details.acc > summary::after {
+    content: ""; flex: none; width: 9px; height: 9px; margin: 0 4px 3px 6px;
+    border-right: 2.5px solid var(--teal); border-bottom: 2.5px solid var(--teal); transform: rotate(45deg); transition: transform .15s;
+  }
+  details.acc[open] > summary::after { transform: rotate(225deg); margin-bottom: -3px; }
+  details.acc > summary:hover { background: var(--field); }
+  .num { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 800; display: grid; place-items: center; }
+  .acc-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .acc-title .t { font-weight: 800; font-size: 1.05rem; }
+  .acc-title .d { color: var(--muted); font-size: .85rem; }
+  .meta { color: var(--teal-dark); font-weight: 700; font-size: .85rem; text-align: right; max-width: 14rem; overflow-wrap: anywhere; }
+  @media (max-width: 560px) { .meta { display: none; } }
+  .acc-body { padding: 4px 20px 18px; }
+
+  /* rows */
+  .row { display: grid; grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr); gap: 6px 20px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+  .lab { display: flex; flex-direction: column; gap: 1px; }
+  .lab label { font-weight: 700; font-size: .95rem; }
+  .help { color: var(--muted); font-size: .8rem; line-height: 1.3; }
+  .ctl { display: grid; grid-template-columns: minmax(0, 1fr) 9.5rem; gap: 16px; align-items: center; }
+  .ctl.single { grid-template-columns: minmax(0, 1fr); }
+  .numwrap { display: flex; align-items: center; gap: 8px; }
+  .numwrap input { flex: 1; min-width: 0; }
+  .unit { width: 3.6rem; color: var(--muted); font-size: .8rem; }
+  .inline { display: flex; gap: 10px; }
+  .inline input { flex: 1; min-width: 0; }
+  .inline button { white-space: nowrap; }
+
+  /* inputs */
+  input[type=number], input[type=text], input[type=date], select {
+    font: inherit; color: var(--ink); background: var(--field); width: 100%;
+    border: 1.5px solid var(--edge); border-radius: 14px; padding: 9px 14px;
+  }
+  input[type=number] { text-align: right; font-variant-numeric: tabular-nums; }
+  select {
+    appearance: none; padding-right: 40px; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23071b2b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 16px center;
+  }
+  input[type=checkbox] { width: 1.3rem; height: 1.3rem; accent-color: var(--teal); }
+  .check { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
+
+  input[type=range] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 8px; margin: 10px 0; border-radius: 999px; cursor: pointer;
+    background: linear-gradient(to right, var(--teal) var(--p, 0%), var(--aqua) var(--p, 0%));
+  }
+  input[type=range]::-webkit-slider-runnable-track { height: 8px; background: transparent; border-radius: 999px; }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--teal); box-shadow: 0 1px 5px rgba(7, 27, 43, .3);
+  }
+  input[type=range]::-moz-range-track { height: 8px; background: transparent; }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid var(--teal); box-shadow: 0 1px 5px rgba(7, 27, 43, .3); }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, pre:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font: inherit; font-size: .85rem; font-weight: 600; padding: 6px 14px; border-radius: 999px; background: var(--panel); border: 1.5px solid var(--edge); color: var(--ink); cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+  /* buttons */
+  button { font: inherit; font-weight: 700; cursor: pointer; border-radius: 999px; padding: 10px 20px; border: 1.5px solid var(--edge); background: var(--panel); color: var(--ink); }
+  button:hover:not(:disabled) { background: var(--field); }
+  button.primary { background: var(--teal); border-color: var(--teal); color: var(--accent-ink); box-shadow: 0 2px 8px rgba(22, 125, 141, .35); }
+  button.primary:hover:not(:disabled) { background: var(--teal-dark); }
+  button.ghost { padding: 8px 16px; }
+  button.link { border: 0; background: none; color: var(--teal-dark); padding: 6px 10px; text-decoration: underline; text-underline-offset: 3px; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+  /* summary panel */
+  .summary { padding: 20px; }
+  .summary h2 { margin: 0 0 10px; font-size: 1.05rem; font-weight: 800; }
+  .readout { border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 12px; }
+  .readout .label { color: var(--muted); font-size: .85rem; font-weight: 600; }
+  .readout .big { font-size: 2.9rem; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .readout .big small { font-size: 1.05rem; font-weight: 700; color: var(--muted); margin-left: 6px; }
+  .readout .sub { margin-top: 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .state { display: inline-block; margin: 0 0 12px; padding: 5px 14px; border-radius: 999px; font-weight: 700; font-size: .9rem; }
+  .state.ok { background: var(--aqua); color: var(--navy); }
+  .state.bad { background: #fde8e6; color: #8c1d18; }
+  ul.note { margin: 10px 0 0; padding-left: 20px; color: var(--warn); font-weight: 600; }
+  #log { margin: 12px 0 0; min-height: 1.4em; font-weight: 600; }
+  #log.ok { color: var(--ok); } #log.bad { color: var(--bad); }
+  #log code { background: var(--aqua); color: var(--navy); padding: 1px 8px; border-radius: 999px; }
+
+  .badge { display: inline-block; padding: 4px 14px; border-radius: 999px; font-weight: 700; font-size: .9rem; }
+  .badge.yes { background: #fde3cf; color: #7a3300; }
+  .badge.no { background: var(--aqua); color: var(--navy); }
+
+  pre#out { margin: 0; max-height: 380px; overflow: auto; font: 12.5px/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace; background: var(--navy); color: var(--mist); border-radius: 14px; padding: 14px; }
+
+  /* saving overlay */
+  .overlay { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(7, 27, 43, .75); }
+  .overlay.show { display: flex; }
+  .dialog { width: min(380px, 100%); background: var(--panel); border-radius: 24px; padding: 16px 24px 26px; text-align: center; }
+  .dialog iframe { display: block; width: 100%; height: 240px; border: 0; background: transparent; }
+  .dialog .title { margin: 4px 0 2px; font-size: 1.2rem; font-weight: 800; }
+  .dialog .msg { margin: 0; min-height: 1.5em; color: var(--muted); overflow-wrap: anywhere; }
+  @media (prefers-reduced-motion: reduce) { .dialog iframe { display: none; } details.acc > summary::after { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tanker intake</h1>
+  <p class="lede">Work through the numbered sections. Start by choosing the industry, then adjust anything that differs. Everything is saved as one record in the <code>loads</code> collection.</p>
+
+  <div class="layout">
+    <div id="controls">
+      <section class="card toolbar" aria-label="Quick tools">
+        <div class="tb-group">
+          <span class="tb-title">Simulate</span>
+          <button id="randomise" class="ghost" type="button">Randomise load</button>
+          <button id="spike" class="ghost" type="button">Add metals spike</button>
+        </div>
+        <div class="tb-group">
+          <button id="expandAll" class="link" type="button">Expand all</button>
+          <button id="collapseAll" class="link" type="button">Collapse all</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="card summary" aria-labelledby="sum-h">
+        <h2 id="sum-h">Load summary</h2>
+        <p id="state" class="state" role="status"></p>
+        <div class="readout">
+          <div class="label">Net weight</div>
+          <div class="big"><span id="net">–</span><small>kg</small></div>
+          <div class="sub" id="density"></div>
+        </div>
+        <ul id="warn" class="note" hidden></ul>
+        <div class="actions">
+          <button id="save" class="primary" type="button">Save to loads</button>
+          <button id="copy" type="button">Copy JSON</button>
+        </div>
+        <p id="log" role="status" aria-live="polite"></p>
+      </section>
+
+      <details class="acc" open>
+        <summary>
+          <span class="acc-title"><span class="t">Record (JSON)</span><span class="d">Exactly what will be saved</span></span>
+        </summary>
+        <div class="acc-body"><pre id="out" tabindex="0" aria-label="Load record JSON"></pre></div>
+      </details>
+    </aside>
+  </div>
+</main>
+
+<div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title" aria-describedby="ov-msg">
+  <div class="dialog">
+    <iframe id="anim" title="Tanker loading animation" tabindex="-1"></iframe>
+    <p id="ov-title" class="title" aria-live="polite"></p>
+    <p id="ov-msg" class="msg"></p>
+  </div>
+</div>
+
+<nav class="glass-nav" aria-label="Bottom Navigation">
+  <a href="index.html" class="glass-nav__item" data-target="/index">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 10.5L12 3l9 7.5" />
+      <path d="M5 9.5V19a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+    </svg>
+    <span class="glass-nav__label">Home</span>
+  </a>
+
+  <a href="sludge.html" class="glass-nav__item" data-target="sludge.html">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3.5c-4.4 5.2-6.8 8.5-6.8 11.7a6.8 6.8 0 0 0 13.6 0c0-3.2-2.4-6.5-6.8-11.7z" />
+      <path d="M8.5 15.5a3.8 3.8 0 0 0 3.2 2.2" />
+    </svg>
+    <span class="glass-nav__label">Sludge</span>
+  </a>
+
+  <a href="water.html" class="glass-nav__item" data-target="water.html">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3.5c-4.4 5.2-6.8 8.5-6.8 11.7a6.8 6.8 0 0 0 13.6 0c0-3.2-2.4-6.5-6.8-11.7z" />
+      <path d="M9.5 13.5c.8-.7 1.7-.7 2.5 0s1.7.7 2.5 0" />
+    </svg>
+    <span class="glass-nav__label">Water</span>
+  </a>
+
+  <a href="location.html" class="glass-nav__item" data-target="location.html">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 21s-6.5-5.7-6.5-11.2a6.5 6.5 0 1 1 13 0C18.5 15.3 12 21 12 21z" />
+      <circle cx="12" cy="9.8" r="2.2" />
+    </svg>
+    <span class="glass-nav__label">Location</span>
+  </a>
+
+  <a href="inspector.html" class="glass-nav__item" data-target="inspector.html">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+      <path d="M8.8 11l1.5 1.5 3-3" />
+    </svg>
+    <span class="glass-nav__label">Inspector</span>
+  </a>
+</nav>
+
+<style>
+  .glass-nav {
+    --gn-bg: rgba(255, 255, 255, 0.72);
+    --gn-border: rgba(255, 255, 255, 0.65);
+    --gn-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --gn-text: rgba(28, 28, 30, 0.58);
+    --gn-active: #007aff;
+    --gn-pill: rgba(0, 122, 255, 0.12);
+
+    position: fixed;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 9999px;
+
+    background: var(--gn-bg);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--gn-border);
+    box-shadow: var(--gn-shadow);
+
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .glass-nav {
+      --gn-bg: rgba(28, 28, 30, 0.72);
+      --gn-border: rgba(255, 255, 255, 0.14);
+      --gn-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --gn-text: rgba(235, 235, 245, 0.56);
+      --gn-active: #0a84ff;
+      --gn-pill: rgba(10, 132, 255, 0.18);
+    }
+  }
+
+  .glass-nav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 60px;
+    padding: 7px 12px;
+    border-radius: 9999px;
+    text-decoration: none;
+    color: var(--gn-text);
+    transition: color 0.2s ease, background-color 0.2s ease, transform 0.18s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  .glass-nav__item:hover {
+    color: var(--gn-active);
+  }
+
+  .glass-nav__item:active {
+    transform: scale(0.94);
+  }
+
+  .glass-nav__item.is-active {
+    color: var(--gn-active);
+    background: var(--gn-pill);
+  }
+
+  .glass-nav__icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .glass-nav__label {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+
+  @media (max-width: 400px) {
+    .glass-nav {
+      gap: 2px;
+      padding: 5px;
+    }
+
+    .glass-nav__item {
+      min-width: 52px;
+      padding: 7px 8px;
+    }
+
+    .glass-nav__label {
+      font-size: 10px;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const nav = document.querySelector('.glass-nav');
+    if (!nav) return;
+
+    const items = nav.querySelectorAll('.glass-nav__item');
+    const path = window.location.pathname;
+    const file = path.split('/').pop() || 'index.html';
+
+    items.forEach((item) => {
+      const target = item.getAttribute('data-target');
+      const isHome = target === '/index' && (path === '/' || path === '/index' || file === 'index.html');
+      const isPage = target && file === target;
+
+      if (isHome || isPage) {
+        item.classList.add('is-active');
+        item.setAttribute('aria-current', 'page');
+      }
+
+      item.addEventListener('click', (e) => {
+        if (!target) return;
+        e.preventDefault();
+        window.location.href = target;
+      });
+    });
+  })();
+</script></html>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCeFqZ2VF1E1YK02_eBcwK200iSjF6zQ4I",
+    authDomain: "comedykars.firebaseapp.com",
+    projectId: "comedykars",
+    storageBucket: "comedykars.firebasestorage.app",
+    messagingSenderId: "675523820493",
+    appId: "1:675523820493:web:f39e101544c0f973b82284",
+    measurementId: "G-3W945ZWRFT"
+  };
+  const db = getFirestore(initializeApp(firebaseConfig));
+
+  /* ---------- screening rule for flammability (adjust to your plant's policy) ---------- */
+  const FLASH_LIMIT = 60;  // flash point below this (°C) counts as flammable
+  const LEL_LIMIT = 10;    // gas meter at or above this (% LEL) counts as flammable
+
+  /* ---------- option lists ---------- */
+  const CHEMICALS = ["sodium hypochlorite", "caustic", "sulphuric acid", "hydrochloric acid", "chromic acid",
+    "zinc salts", "ammonia", "phosphoric acid", "demulsifier", "polyelectrolyte", "lime"];
+  const COLOURS = ["clear", "milky white", "pale yellow", "brownish", "dark brown", "greenish", "dark grey", "black"];
+  const ODOURS = ["none", "mild", "moderate", "strong"];
+  const COAGULANTS = ["ferric chloride", "alum", "polyaluminium chloride", "ferrous sulphate", "lime"];
+
+  /* Illustrative starting values for simulation, not measured data. */
+  const INDUSTRIES = {
+    seafood_processing: { label: "Seafood processing", industry_id: "IND-017", process: "fish washing + brine",
+      chemicals: ["sodium hypochlorite", "caustic"], volume: 12, density: 1025,
+      v: { pH: 6.4, ec_uScm: 9800, temp_C: 31, colour: "brownish", odour: "strong", oil_visible: true, settleable_solids_mL_L: 45, h2s_ppm: 8,
+           voc_ppm: 12, lel_pct: 0, flash_point_C: 100,
+           cod: 4200, bod: 2100, tss: 1300, tds: 6500, oil_grease: 420, sulphide: 12, ammonia_N: 180, phenol: 0.2,
+           Zn: 0.4, Cr: 0.05, Ni: 0.02, Pb: 0.01,
+           coagulant: "ferric chloride", dose_mg_L: 150, optimum_pH: 7.0, polymer_mg_L: 1.5, sludge_30min_mL_L: 60 } },
+    cashew_processing: { label: "Cashew processing", industry_id: "IND-023", process: "nut steaming + shell oil wash",
+      chemicals: ["caustic"], volume: 10, density: 1005,
+      v: { pH: 5.0, ec_uScm: 3200, temp_C: 34, colour: "dark brown", odour: "strong", oil_visible: true, settleable_solids_mL_L: 30, h2s_ppm: 1,
+           voc_ppm: 30, lel_pct: 0, flash_point_C: 100,
+           cod: 5000, bod: 2800, tss: 600, tds: 2400, oil_grease: 150, sulphide: 1, ammonia_N: 40, phenol: 45,
+           Zn: 0.3, Cr: 0.03, Ni: 0.02, Pb: 0.01,
+           coagulant: "alum", dose_mg_L: 250, optimum_pH: 6.5, polymer_mg_L: 1.0, sludge_30min_mL_L: 70 } },
+    refinery_petrochemical: { label: "Refinery / petrochemical", industry_id: "IND-031", process: "tank bottom wash + desalter blowdown",
+      chemicals: ["demulsifier", "caustic"], volume: 15, density: 1010,
+      v: { pH: 8.4, ec_uScm: 6500, temp_C: 38, colour: "dark grey", odour: "strong", oil_visible: true, settleable_solids_mL_L: 25, h2s_ppm: 15,
+           voc_ppm: 450, lel_pct: 12, flash_point_C: 45,
+           cod: 1800, bod: 600, tss: 300, tds: 4200, oil_grease: 500, sulphide: 18, ammonia_N: 60, phenol: 12,
+           Zn: 0.8, Cr: 0.1, Ni: 0.15, Pb: 0.05,
+           coagulant: "polyaluminium chloride", dose_mg_L: 120, optimum_pH: 7.2, polymer_mg_L: 1.0, sludge_30min_mL_L: 50 } },
+    fertiliser_chemical: { label: "Fertiliser / chemical", industry_id: "IND-044", process: "scrubber blowdown + floor washing",
+      chemicals: ["ammonia", "phosphoric acid", "sulphuric acid"], volume: 14, density: 1015,
+      v: { pH: 4.2, ec_uScm: 8500, temp_C: 33, colour: "pale yellow", odour: "moderate", oil_visible: false, settleable_solids_mL_L: 10, h2s_ppm: 0,
+           voc_ppm: 5, lel_pct: 0, flash_point_C: 100,
+           cod: 450, bod: 120, tss: 250, tds: 5800, oil_grease: 8, sulphide: 0.3, ammonia_N: 350, phenol: 0.1,
+           Zn: 3, Cr: 0.4, Ni: 0.3, Pb: 0.1,
+           coagulant: "lime", dose_mg_L: 400, optimum_pH: 9.5, polymer_mg_L: 1.0, sludge_30min_mL_L: 120 } },
+    tile_clay: { label: "Tile / clay", industry_id: "IND-052", process: "glaze wash + polishing slurry",
+      chemicals: ["polyelectrolyte"], volume: 18, density: 1030,
+      v: { pH: 8.0, ec_uScm: 1200, temp_C: 30, colour: "milky white", odour: "none", oil_visible: false, settleable_solids_mL_L: 180, h2s_ppm: 0,
+           voc_ppm: 0, lel_pct: 0, flash_point_C: 100,
+           cod: 150, bod: 40, tss: 5000, tds: 900, oil_grease: 5, sulphide: 0.1, ammonia_N: 5, phenol: 0.01,
+           Zn: 3, Cr: 0.1, Ni: 0.1, Pb: 0.5,
+           coagulant: "alum", dose_mg_L: 60, optimum_pH: 7.5, polymer_mg_L: 0.5, sludge_30min_mL_L: 150 } },
+    metal_finishing: { label: "Metal finishing", industry_id: "IND-061", process: "plating rinse + pickling",
+      chemicals: ["sulphuric acid", "chromic acid", "zinc salts"], volume: 8, density: 1010,
+      v: { pH: 3.5, ec_uScm: 7000, temp_C: 29, colour: "greenish", odour: "mild", oil_visible: false, settleable_solids_mL_L: 15, h2s_ppm: 0,
+           voc_ppm: 3, lel_pct: 0, flash_point_C: 100,
+           cod: 400, bod: 80, tss: 250, tds: 4800, oil_grease: 20, sulphide: 0.2, ammonia_N: 15, phenol: 0.05,
+           Zn: 45, Cr: 12, Ni: 8, Pb: 0.8,
+           coagulant: "lime", dose_mg_L: 600, optimum_pH: 10.0, polymer_mg_L: 1.5, sludge_30min_mL_L: 150 } }
+  };
+
+  /* ---------- helpers ---------- */
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+  const fmt = (n) => Number(n).toLocaleString("en-IN", { maximumFractionDigits: 1 });
+  const pad = (n) => String(n).padStart(2, "0");
+  const decimals = (step) => (String(step).split(".")[1] || "").length;
+  const roundTo = (v, step) => Number((Math.round(v / step) * step).toFixed(decimals(step)));
+  const randn = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const isoLocal = (d) => {
+    const off = -d.getTimezoneOffset(), s = off >= 0 ? "+" : "-";
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00${s}${pad(Math.floor(Math.abs(off) / 60))}:${pad(Math.abs(off) % 60)}`;
+  };
+  const dateOnly = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+  /* ---------- state (flat) ---------- */
+  const S = {
+    load_id: "TK-2026-1127-014", timestamp: "2026-11-27T10:42:00+05:30",
+    vehicle_no: "KA-19-XXXX", transporter_auth_no: "TR-0231", consent_no: "KSPCB-XXXX",
+    last_lab_report: "2026-10-30", tare_kg: 9500
+  };
+  const syncers = [], metaUpdaters = [], FIELDS = {};
+  const syncAll = () => syncers.forEach((fn) => fn());
+  const isFlammable = () => S.lel_pct >= LEL_LIMIT || S.flash_point_C < FLASH_LIMIT;
+
+  /* ---------- builders ---------- */
+  let accN = 0;
+  function accordion(title, desc, open, metaFn) {
+    const d = el("details", "acc"), sm = el("summary"), n = el("span", "num"), tt = el("span", "acc-title"),
+          t = el("span", "t"), ds = el("span", "d"), meta = el("span", "meta"), body = el("div", "acc-body");
+    if (open) d.open = true;
+    n.textContent = String(++accN); t.textContent = title; ds.textContent = desc;
+    tt.append(t, ds); sm.append(n, tt, meta); d.append(sm, body);
+    $("controls").append(d);
+    if (metaFn) metaUpdaters.push(() => { meta.textContent = metaFn(); });
+    return body;
+  }
+
+  function mkRow(parent, label, help, forId) {
+    const row = el("div", "row"), lab = el("div", "lab"), l = el("label"), ctl = el("div", "ctl");
+    l.textContent = label; if (forId) l.htmlFor = forId;
+    lab.append(l);
+    if (help) { const h = el("span", "help"); h.textContent = help; lab.append(h); }
+    row.append(lab, ctl); parent.append(row);
+    return ctl;
+  }
+
+  function numRow(parent, f) {
+    FIELDS[f.key] = f;
+    const ctl = mkRow(parent, f.label, f.help, "n-" + f.key);
+    const range = el("input"), wrap = el("div", "numwrap"), num = el("input"), unit = el("span", "unit");
+    range.type = "range"; range.min = 0; range.max = 1000; range.step = 1; range.setAttribute("aria-label", f.label + " slider");
+    num.type = "number"; num.id = "n-" + f.key; num.step = f.step; unit.textContent = f.unit || "";
+    const toPos = (v) => {
+      const t = Math.min(1, Math.max(0, (v - f.min) / (f.max - f.min)));
+      return Math.round(1000 * (f.curve === "pow" ? Math.sqrt(t) : t));
+    };
+    const fromPos = (p) => {
+      const t = p / 1000, raw = f.min + (f.max - f.min) * (f.curve === "pow" ? t * t : t);
+      return roundTo(raw, f.step);
+    };
+    const fill = () => range.style.setProperty("--p", (Number(range.value) / 10) + "%");
+    range.addEventListener("input", () => { S[f.key] = fromPos(Number(range.value)); num.value = S[f.key]; fill(); render(); });
+    num.addEventListener("input", () => {
+      const v = parseFloat(num.value);
+      if (Number.isNaN(v)) return;
+      S[f.key] = v; range.value = toPos(v); fill(); render();
+    });
+    syncers.push(() => { num.value = S[f.key]; range.value = toPos(S[f.key]); fill(); });
+    wrap.append(num, unit); ctl.append(range, wrap);
+  }
+
+  function textRow(parent, key, label, help, type) {
+    const ctl = mkRow(parent, label, help, "t-" + key), inp = el("input");
+    ctl.classList.add("single");
+    inp.id = "t-" + key; inp.type = type || "text";
+    inp.addEventListener("input", () => { S[key] = inp.value; render(); });
+    syncers.push(() => { inp.value = S[key] ?? ""; });
+    ctl.append(inp);
+  }
+
+  function selectRow(parent, key, label, help, options, onChange) {
+    const ctl = mkRow(parent, label, help, "s-" + key), sel = el("select");
+    ctl.classList.add("single");
+    sel.id = "s-" + key;
+    for (const o of options) { const op = el("option"); op.value = o.value; op.textContent = o.label; sel.append(op); }
+    sel.addEventListener("change", () => { S[key] = sel.value; if (onChange) onChange(sel.value); else render(); });
+    syncers.push(() => { sel.value = S[key]; });
+    ctl.append(sel);
+  }
+  const plain = (arr) => arr.map((x) => ({ value: x, label: x }));
+
+  function checkRow(parent, key, label, help) {
+    const ctl = mkRow(parent, label, help, "c-" + key), box = el("label", "check"), inp = el("input"), txt = el("span");
+    ctl.classList.add("single");
+    inp.type = "checkbox"; inp.id = "c-" + key; txt.textContent = "Yes, oil is visible";
+    inp.addEventListener("change", () => { S[key] = inp.checked; render(); });
+    syncers.push(() => { inp.checked = !!S[key]; });
+    box.append(inp, txt); ctl.append(box);
+  }
+
+  function chipsRow(parent) {
+    const ctl = mkRow(parent, "Known chemicals", "Chemicals the factory says it uses. Tap to switch on or off."), chips = el("div", "chips");
+    ctl.classList.add("single");
+    const btns = CHEMICALS.map((c) => {
+      const b = el("button", "chip"); b.type = "button"; b.textContent = c;
+      b.addEventListener("click", () => {
+        const set = new Set(S.known_chemicals);
+        set.has(c) ? set.delete(c) : set.add(c);
+        S.known_chemicals = CHEMICALS.filter((x) => set.has(x));
+        syncAll(); render();
+      });
+      chips.append(b); return [c, b];
+    });
+    syncers.push(() => btns.forEach(([c, b]) => b.setAttribute("aria-pressed", String(S.known_chemicals.includes(c)))));
+    ctl.append(chips);
+  }
+
+  function idRow(parent) {
+    const ctl = mkRow(parent, "Load ID", "Unique number for this tanker visit. It becomes the document name in Firestore.", "t-load_id");
+    ctl.classList.add("single");
+    const wrap = el("div", "inline"), inp = el("input"), btn = el("button", "ghost");
+    inp.id = "t-load_id"; inp.type = "text";
+    inp.addEventListener("input", () => { S.load_id = inp.value; render(); });
+    btn.type = "button"; btn.textContent = "↻ Generate"; btn.setAttribute("aria-label", "Generate a new random load ID with the current date and time");
+    btn.addEventListener("click", newLoad);
+    syncers.push(() => { inp.value = S.load_id; });
+    wrap.append(inp, btn); ctl.append(wrap);
+  }
+
+  /* ---------- sections ---------- */
+  const s1 = accordion("Load details", "Which tanker is this, and when did it arrive?", true, () => S.load_id);
+  idRow(s1);
+  textRow(s1, "timestamp", "Arrival time", "Date and time the tanker reached the gate.");
+  textRow(s1, "vehicle_no", "Vehicle number", "Tanker registration number.");
+  textRow(s1, "transporter_auth_no", "Transporter authorisation", "Authorisation number of the transport company.");
+
+  const s2 = accordion("Source industry", "Where did this wastewater come from?", false, () => (INDUSTRIES[S.industry] || {}).label || "");
+  selectRow(s2, "industry", "Industry", "Picking one fills typical values for that kind of wastewater.",
+    Object.entries(INDUSTRIES).map(([k, p]) => ({ value: k, label: p.label })), (k) => applyProfile(k));
+  textRow(s2, "industry_id", "Industry ID", "Internal ID for the factory.");
+  textRow(s2, "consent_no", "Consent number", "Pollution control board consent number.");
+  textRow(s2, "process", "Process", "Which factory process produced this wastewater.");
+  chipsRow(s2);
+  textRow(s2, "last_lab_report", "Last lab report", "Date of the factory’s most recent lab report.", "date");
+
+  const s3 = accordion("Weighbridge", "How much did the tanker bring?", false, () => "Net " + fmt(S.gross_kg - S.tare_kg) + " kg");
+  numRow(s3, { key: "volume_m3", label: "Declared volume", unit: "m³", min: 1, max: 30, step: 0.5, help: "Volume the factory says is in the tanker." });
+  numRow(s3, { key: "gross_kg", label: "Gross weight", unit: "kg", min: 8000, max: 60000, step: 10, help: "Truck weight with the load." });
+  numRow(s3, { key: "tare_kg", label: "Tare weight", unit: "kg", min: 5000, max: 20000, step: 10, help: "Empty truck weight." });
+  const netCtl = mkRow(s3, "Net weight", "Gross minus tare. This is the wastewater itself."), netVal = el("div", "badge no");
+  netCtl.classList.add("single"); netCtl.append(netVal);
+
+  const s4 = accordion("Gate screen", "Quick safety and quality checks before unloading.", false,
+    () => `pH ${S.pH} · flammable: ${isFlammable() ? "yes" : "no"}`);
+  numRow(s4, { key: "pH", label: "pH", unit: "", min: 0, max: 14, step: 0.1, help: "Acidity. 7 is neutral, lower is acidic, higher is alkaline." });
+  numRow(s4, { key: "ec_uScm", label: "Conductivity", unit: "µS/cm", min: 0, max: 30000, step: 50, curve: "pow", help: "How salty the water is." });
+  numRow(s4, { key: "temp_C", label: "Temperature", unit: "°C", min: 15, max: 60, step: 0.5, help: "Water temperature at the gate." });
+  numRow(s4, { key: "h2s_ppm", label: "H₂S gas", unit: "ppm", min: 0, max: 100, step: 0.5, curve: "pow", help: "Rotten-egg gas. Dangerous to breathe at higher levels." });
+  numRow(s4, { key: "voc_ppm", label: "Volatility (VOC)", unit: "ppm", min: 0, max: 2000, step: 1, curve: "pow", help: "Volatile organic vapours above the liquid, read with a PID meter." });
+  numRow(s4, { key: "lel_pct", label: "Flammable vapour", unit: "% LEL", min: 0, max: 100, step: 1, help: "Gas meter reading as a percent of the lower explosive limit." });
+  numRow(s4, { key: "flash_point_C", label: "Flash point", unit: "°C", min: 0, max: 100, step: 1, help: "Lowest temperature at which vapour can ignite. 100 means none found." });
+  const flCtl = mkRow(s4, "Flammable?", `Yes if the flash point is below ${FLASH_LIMIT} °C or the gas meter reads ${LEL_LIMIT} % LEL or more.`), flBadge = el("span", "badge");
+  flCtl.classList.add("single"); flCtl.append(flBadge);
+  numRow(s4, { key: "settleable_solids_mL_L", label: "Settleable solids", unit: "mL/L", min: 0, max: 500, step: 1, curve: "pow", help: "How much solid settles in a cone in one hour." });
+  selectRow(s4, "colour", "Colour", "What the water looks like.", plain(COLOURS));
+  selectRow(s4, "odour", "Odour", "How strong the smell is.", plain(ODOURS));
+  checkRow(s4, "oil_visible", "Oil on surface", "Oil makes sludge sticky and blocks filters.");
+
+  const s5 = accordion("Lab results", "Measured pollution levels. All values in mg/L.", false, () => `COD ${fmt(S.cod)} mg/L`);
+  [["cod", "COD", 12000, 10, "Oxygen needed to break down all pollutants. Higher is dirtier."],
+   ["bod", "BOD", 6000, 10, "Oxygen that microbes need to break down organic matter."],
+   ["tss", "TSS", 12000, 10, "Solid particles floating in the water."],
+   ["tds", "TDS", 30000, 50, "Dissolved salts and minerals."],
+   ["oil_grease", "Oil and grease", 2000, 5, "Oil and fat content."],
+   ["sulphide", "Sulphide", 100, 0.1, "Can release H₂S gas when the water is acidified."],
+   ["ammonia_N", "Ammoniacal nitrogen", 800, 1, "Nitrogen from ammonia."],
+   ["phenol", "Phenol", 150, 0.01, "Toxic organic compound found in some industrial waste."],
+   ["Zn", "Zinc", 100, 0.01, "Heavy metal."],
+   ["Cr", "Chromium", 100, 0.01, "Heavy metal. Some forms are cancer-causing."],
+   ["Ni", "Nickel", 100, 0.01, "Heavy metal."],
+   ["Pb", "Lead", 100, 0.01, "Heavy metal."]]
+    .forEach(([key, label, max, step, help]) => numRow(s5, { key, label, unit: "mg/L", min: 0, max, step, curve: "pow", help }));
+
+  const s6 = accordion("Jar test", "Small-scale trial to find the right chemical dose.", false, () => `${S.coagulant} · ${S.dose_mg_L} mg/L`);
+  selectRow(s6, "coagulant", "Coagulant", "Chemical that clumps particles so they settle.", plain(COAGULANTS));
+  numRow(s6, { key: "dose_mg_L", label: "Dose", unit: "mg/L", min: 0, max: 1000, step: 5, help: "Amount that worked best in the jar." });
+  numRow(s6, { key: "optimum_pH", label: "Best pH", unit: "", min: 4, max: 12, step: 0.1, help: "pH where clumping worked best." });
+  numRow(s6, { key: "polymer_mg_L", label: "Polymer", unit: "mg/L", min: 0, max: 10, step: 0.1, help: "Helper chemical that grows bigger clumps." });
+  numRow(s6, { key: "sludge_30min_mL_L", label: "Sludge after 30 min", unit: "mL/L", min: 0, max: 500, step: 1, help: "Settled sludge volume after half an hour." });
+
+  /* ---------- actions that change many values ---------- */
+  function setWeights(volume, density) {
+    S.volume_m3 = volume;
+    S.gross_kg = S.tare_kg + Math.round((volume * density) / 10) * 10;
+  }
+
+  function applyProfile(key) {
+    const p = INDUSTRIES[key];
+    Object.assign(S, p.v, { industry: key, industry_id: p.industry_id, process: p.process, known_chemicals: [...p.chemicals] });
+    setWeights(p.volume, p.density);
+    syncAll(); render();
+  }
+
+  function clampField(key, v) {
+    const f = FIELDS[key];
+    return roundTo(Math.min(f.max, Math.max(f.min, v)), f.step);
+  }
+
+  function newLoad() {
+    const d = new Date();
+    S.load_id = `TK-${d.getFullYear()}-${pad(d.getMonth() + 1)}${pad(d.getDate())}-${Math.floor(Math.random() * 900) + 100}`;
+    S.timestamp = isoLocal(d);
+    syncAll(); render();
+  }
+
+  function randomise() {
+    const p = INDUSTRIES[S.industry], b = p.v;
+    ["ec_uScm", "settleable_solids_mL_L", "h2s_ppm", "cod", "bod", "tss", "tds", "oil_grease", "sulphide", "ammonia_N",
+     "phenol", "Zn", "Cr", "Ni", "Pb", "dose_mg_L", "sludge_30min_mL_L"]
+      .forEach((k) => { S[k] = clampField(k, b[k] * Math.exp(randn() * 0.3)); });
+    S.pH = clampField("pH", b.pH + randn() * 0.3);
+    S.temp_C = clampField("temp_C", b.temp_C + randn() * 2);
+    S.polymer_mg_L = clampField("polymer_mg_L", b.polymer_mg_L * Math.exp(randn() * 0.2));
+    S.voc_ppm = clampField("voc_ppm", b.voc_ppm * Math.exp(randn() * 0.4));
+    S.lel_pct = clampField("lel_pct", b.lel_pct * Math.exp(randn() * 0.4));
+    S.flash_point_C = b.flash_point_C >= 100 ? 100 : clampField("flash_point_C", b.flash_point_C + randn() * 6);
+    setWeights(Math.round((6 + Math.random() * 16) * 2) / 2, p.density);
+    const daysAgo = 5 + Math.floor(Math.random() * 85);
+    S.last_lab_report = dateOnly(new Date(Date.now() - daysAgo * 86400000));
+    newLoad();
+  }
+
+  function metalsSpike() {
+    ["Zn", "Cr", "Ni", "Pb"].forEach((k) => { S[k] = clampField(k, Math.max(S[k], 0.05) * 40); });
+    syncAll(); render();
+    say("Metals raised about 40 times to simulate illegal mixing.", "ok");
+  }
+
+  /* ---------- record, preview, validation ---------- */
+  function toRecord() {
+    return {
+      load_id: S.load_id, timestamp: S.timestamp, vehicle_no: S.vehicle_no, transporter_auth_no: S.transporter_auth_no,
+      source: { industry_id: S.industry_id, type: S.industry, consent_no: S.consent_no },
+      declared: { volume_m3: S.volume_m3, process: S.process, known_chemicals: CHEMICALS.filter((c) => S.known_chemicals.includes(c)), last_lab_report: S.last_lab_report },
+      weighbridge: { gross_kg: S.gross_kg, tare_kg: S.tare_kg, net_kg: S.gross_kg - S.tare_kg },
+      gate_screen: { pH: S.pH, ec_uScm: S.ec_uScm, temp_C: S.temp_C, colour: S.colour, odour: S.odour, oil_visible: !!S.oil_visible,
+                     settleable_solids_mL_L: S.settleable_solids_mL_L, h2s_ppm: S.h2s_ppm,
+                     voc_ppm: S.voc_ppm, lel_pct: S.lel_pct, flash_point_C: S.flash_point_C, flammable: isFlammable() },
+      lab: { cod: S.cod, bod: S.bod, tss: S.tss, tds: S.tds, oil_grease: S.oil_grease, sulphide: S.sulphide, ammonia_N: S.ammonia_N, phenol: S.phenol,
+             metals: { Zn: S.Zn, Cr: S.Cr, Ni: S.Ni, Pb: S.Pb } },
+      jar_test: { coagulant: S.coagulant, dose_mg_L: S.dose_mg_L, optimum_pH: S.optimum_pH, polymer_mg_L: S.polymer_mg_L, sludge_30min_mL_L: S.sludge_30min_mL_L }
+    };
+  }
+
+  function problem(rec) {
+    if (!rec.load_id || !String(rec.load_id).trim()) return "Load ID is empty";
+    if (String(rec.load_id).includes("/")) return "Load ID cannot contain a slash";
+    if (rec.weighbridge.net_kg < 0) return "Gross weight is below tare weight";
+    return null;
+  }
+
+  const saveBtn = $("save"), logEl = $("log");
+  function say(text, cls) { logEl.className = cls || ""; logEl.textContent = text; }
+
+  function render() {
+    const rec = toRecord(), net = rec.weighbridge.net_kg, vol = rec.declared.volume_m3, notes = [];
+    $("out").textContent = JSON.stringify(rec, null, 2);
+    $("net").textContent = fmt(net); netVal.textContent = fmt(net) + " kg";
+    if (net > 0 && vol > 0) {
+      const dens = net / vol;
+      $("density").textContent = "Density " + fmt(dens) + " kg/m³ from net weight and declared volume";
+      if (dens < 950 || dens > 1300) notes.push("Density looks unusual. Check the declared volume or the weighbridge readings.");
+    } else { $("density").textContent = ""; }
+    const fl = rec.gate_screen.flammable;
+    flBadge.textContent = fl ? "Yes, treat as flammable" : "No"; flBadge.className = "badge " + (fl ? "yes" : "no");
+    if (fl) notes.push("Flagged flammable. Hold for safety review before unloading and keep ignition sources away.");
+    const warn = $("warn");
+    warn.replaceChildren(...notes.map((t) => { const li = el("li"); li.textContent = t; return li; }));
+    warn.hidden = notes.length === 0;
+    metaUpdaters.forEach((fn) => fn());
+    const p = problem(rec), st = $("state");
+    st.textContent = p || "Ready to save"; st.className = "state " + (p ? "bad" : "ok");
+    saveBtn.disabled = !!p;
+  }
+
+  /* ---------- saving with animation ---------- */
+  const ANIM_URL = "https://lottie.host/embed/58d32fbd-7ca1-47a9-84d4-878803f364e2/BjNO7rUggU.lottie";
+  const MIN_SHOW_MS = 2600;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const overlay = $("overlay"), mainEl = document.querySelector("main");
+  function openOverlay() {
+    $("anim").src = ANIM_URL;
+    $("ov-title").textContent = "Saving tanker load";
+    $("ov-msg").textContent = "Writing to Firestore…";
+    overlay.classList.add("show"); mainEl.inert = true;
+  }
+  function closeOverlay() {
+    overlay.classList.remove("show"); $("anim").src = "about:blank"; mainEl.inert = false;
+  }
+
+  saveBtn.addEventListener("click", async () => {
+    const rec = toRecord(), p = problem(rec);
+    if (p) { say(p, "bad"); return; }
+    saveBtn.disabled = true; say("");
+    openOverlay();
+    const started = Date.now();
+    try {
+      await setDoc(doc(db, "loads", rec.load_id), { ...rec, uploaded_at: serverTimestamp() });
+      $("ov-title").textContent = "Load saved";
+      $("ov-msg").textContent = "loads/" + rec.load_id;
+      await sleep(Math.max(0, MIN_SHOW_MS - (Date.now() - started)));
+      closeOverlay();
+      logEl.className = "ok"; logEl.replaceChildren("Saved to ");
+      const c = el("code"); c.textContent = "loads/" + rec.load_id; logEl.append(c, ".");
+    } catch (e) {
+      closeOverlay();
+      say(e.code === "permission-denied"
+        ? "Firestore refused the write. In the Firebase console, open Firestore Database, then Rules, and allow writes to the loads collection."
+        : "Could not save: " + (e.message || e), "bad");
+    } finally { render(); saveBtn.focus(); }
+  });
+
+  $("copy").addEventListener("click", async () => {
+    const text = $("out").textContent;
+    try { await navigator.clipboard.writeText(text); say("JSON copied.", "ok"); }
+    catch {
+      const t = el("textarea"); t.value = text; document.body.append(t); t.select();
+      try { document.execCommand("copy"); say("JSON copied.", "ok"); } catch { say("Copy failed. Select the JSON and copy it by hand.", "bad"); }
+      t.remove();
+    }
+  });
+
+  /* ---------- toolbar ---------- */
+  $("randomise").addEventListener("click", randomise);
+  $("spike").addEventListener("click", metalsSpike);
+  $("expandAll").addEventListener("click", () => document.querySelectorAll("#controls details.acc").forEach((d) => { d.open = true; }));
+  $("collapseAll").addEventListener("click", () => document.querySelectorAll("#controls details.acc").forEach((d) => { d.open = false; }));
+
+  /* ---------- start with the seafood sample ---------- */
+  applyProfile("seafood_processing");
+</script>
+</body>
+</html>

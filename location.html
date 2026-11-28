@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Locations</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fafafa;color:#000;font:400 14px "Google Sans Flex","Google Sans","Product Sans",Nunito,system-ui,sans-serif;font-variation-settings:"ROND" 100}
+b,h1,h3,th,button{font-weight:700}
+nav{display:flex;gap:8px;padding:14px 24px;background:#fff;border-bottom:1.5px solid #e5e5e5;align-items:center}
+nav b{margin-right:12px;font-size:16px}nav a{padding:7px 16px;border-radius:99px;color:#000;text-decoration:none;border:1.5px solid #e5e5e5}nav a.on{background:#000;color:#fff;border-color:#000}
+main{padding:22px 24px;max-width:1200px;margin:auto}
+h1{font-size:22px;margin:0 0 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px}
+.card{background:#fff;border:1.5px solid #e5e5e5;border-radius:20px;padding:18px}
+.card h3{margin:0 0 12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.big{font-size:34px;font-weight:800;line-height:1.1}.sub{opacity:.6;margin-top:4px}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1px solid #e5e5e5;text-align:left;font-size:13px}
+.pill{padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;display:inline-block}
+.ok{background:#22c55e}.warn{background:#fbbf24}.bad{background:#ef4444}
+input{font:inherit;font-variation-settings:"ROND" 100;border:1.5px solid #000;border-radius:12px;padding:8px;width:100%;background:#fff;color:#000}
+label{display:block;font-size:12px;margin:8px 0 3px;font-weight:700}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-variation-settings:"ROND" 100;background:#000;color:#fff;border:0;border-radius:99px;padding:10px 18px;cursor:pointer}
+canvas{max-height:280px}.empty{padding:30px;text-align:center;opacity:.6}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#000;color:#fff;padding:10px 18px;border-radius:99px;font-weight:700}
+select,textarea{font:inherit;font-variation-settings:"ROND" 100;border:1.5px solid #000;border-radius:12px;padding:8px;width:100%;background:#fff;color:#000}
+.chk{display:inline-flex;gap:6px;align-items:center;margin-right:14px;font-weight:700}.chk input{width:auto}
+.dk{background:#000;color:#fff}.loc{border:1.5px solid #e5e5e5;border-radius:16px;padding:14px}
+.locs{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.btn2{background:#fff;color:#000;border:1.5px solid #000;border-radius:99px;padding:7px 14px;font-weight:700;text-decoration:none;font-size:12px;cursor:pointer;display:inline-block;font-family:inherit}
+.btn1{background:#000;color:#fff;border:0;border-radius:99px;padding:8px 14px;font-weight:700;text-decoration:none;font-size:12px;cursor:pointer;display:inline-block}
+</style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"></head><body>
+<nav><b>ETP</b><a href="inspector.html">Inspector</a><a href="water.html">Water</a><a href="sludge.html">Sludge</a><a href="location.html" class="on">Locations</a><a href="request.html">Requests</a></nav>
+<main id="m"><h1>Locations</h1>
+<div class="grid">
+ <div class="card"><h3>Add location</h3>
+  <div class="row"><div><label>Name of contractor *</label><input id="f_name"></div><div><label>Contact person</label><input id="f_person"></div></div>
+  <div class="row"><div><label>Phone</label><input id="f_phone" type="tel"></div><div><label>Email</label><input id="f_email" type="email"></div></div>
+  <label>Location (address) *</label><input id="f_addr">
+  <div class="row"><div><label>GPS latitude *</label><input id="f_lat" type="number" step="any"></div><div><label>GPS longitude *</label><input id="f_lng" type="number" step="any"></div></div>
+  <p style="margin:8px 0"><button class="btn2" onclick="useMe()">Use my location</button> <small>or click the map</small></p>
+  <label>Type of services needed *</label><div><label class="chk"><input type="checkbox" class="svc" value="water"> Water</label><label class="chk"><input type="checkbox" class="svc" value="sludge"> Sludge</label></div>
+  <div class="row"><div><label>Tanker / vehicle capacity (m³)</label><input id="f_cap" type="number" step="any"></div><div><label>Licence / GST no.</label><input id="f_lic"></div></div>
+  <label>Notes</label><textarea id="f_notes" rows="2"></textarea>
+  <p><button onclick="save()">Add location</button></p></div>
+ <div class="card"><h3>Map</h3><div id="map" style="height:430px;border-radius:14px"></div></div>
+</div>
+<div class="card"><h3>All locations · <span id="cnt">0</span> <a class="btn1" href="request.html" style="float:right;margin-top:-6px">Go to requests →</a></h3><div id="list" class="locs"></div></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+const FIREBASE={apiKey:"AIzaSyCeFqZ2VF1E1YK02_eBcwK200iSjF6zQ4I",authDomain:"comedykars.firebaseapp.com",projectId:"comedykars",storageBucket:"comedykars.firebasestorage.app",messagingSenderId:"675523820493",appId:"1:675523820493:web:f39e101544c0f973b82284"};
+const db=(firebase.initializeApp(FIREBASE),firebase.firestore());let charts=[];
+const $=id=>document.getElementById(id),m=$("m"),f1=x=>(+x).toFixed(1),f2=x=>(+x).toFixed(2);
+const toast=t=>{const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3500)};
+const when=d=>d.toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const weekStart=()=>{const d=new Date(),k=(d.getDay()+6)%7;return new Date(d.getFullYear(),d.getMonth(),d.getDate()-k)};
+const killCharts=()=>{charts.forEach(c=>c.destroy());charts=[]};
+const axis={grid:{color:"#eee"},ticks:{color:"#000"}};
+
+
+const col=db.collection("locations"),G=id=>document.getElementById(id);let locs=[],markers=[],pick=null;
+const map=L.map("map").setView([13.0,74.9],8);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap",maxZoom:19}).addTo(map);
+function setLL(a,b){G("f_lat").value=a.toFixed(6);G("f_lng").value=b.toFixed(6);if(pick)pick.setLatLng([a,b]);else pick=L.circleMarker([a,b],{color:"#000",fillColor:"#fbbf24",fillOpacity:1,radius:9}).addTo(map)}
+map.on("click",e=>setLL(e.latlng.lat,e.latlng.lng));
+function useMe(){navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{setLL(p.coords.latitude,p.coords.longitude);map.setView([p.coords.latitude,p.coords.longitude],14)},()=>toast("Location permission denied")):toast("Geolocation not supported")}
+async function save(){const v=id=>G(id).value.trim(),la=parseFloat(v("f_lat")),ln=parseFloat(v("f_lng")),services=[...document.querySelectorAll(".svc:checked")].map(x=>x.value);
+ if(!v("f_name")||!v("f_addr"))return toast("Contractor name and location are required");
+ if(isNaN(la)||isNaN(ln)||Math.abs(la)>90||Math.abs(ln)>180)return toast("Enter valid GPS lat/long");
+ if(!services.length)return toast("Pick at least one service");
+ await col.add({contractor:v("f_name"),contact_person:v("f_person"),phone:v("f_phone"),email:v("f_email"),location:v("f_addr"),lat:la,lng:ln,services,tanker_capacity_m3:parseFloat(v("f_cap"))||null,licence_no:v("f_lic"),notes:v("f_notes"),created_at:new Date().toISOString()});
+ ["f_name","f_person","f_phone","f_email","f_addr","f_lat","f_lng","f_cap","f_lic","f_notes"].forEach(i=>G(i).value="");document.querySelectorAll(".svc").forEach(x=>x.checked=false);if(pick){map.removeLayer(pick);pick=null}toast("Location added")}
+async function del(id){if(confirm("Delete this location? Existing requests keep their copy of the details."))await col.doc(id).delete()}
+function fly(id){const l=locs.find(x=>x.id===id);map.flyTo([l.lat,l.lng],15)}
+col.onSnapshot(s=>{locs=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>a.created_at<b.created_at?1:-1);
+ markers.forEach(x=>map.removeLayer(x));markers=locs.map(l=>L.marker([l.lat,l.lng]).addTo(map).bindPopup(`<b>${l.contractor}</b><br>${l.location}<br>${l.services.join(" + ")}`));
+ if(markers.length)map.fitBounds(L.featureGroup(markers).getBounds().pad(.3),{maxZoom:14});
+ G("cnt").textContent=locs.length;
+ G("list").innerHTML=locs.map(l=>`<div class="loc"><b style="font-size:16px">${l.contractor}</b><br>${l.location}<br>
+  <p style="margin:8px 0">${l.services.map(x=>`<span class="pill ${x==="water"?"ok":"warn"}">${x.toUpperCase()}</span>`).join(" ")}</p>
+  <small>${l.contact_person?l.contact_person+" · ":""}${l.phone||""} ${l.email?"· "+l.email:""}<br>GPS ${(+l.lat).toFixed(5)}, ${(+l.lng).toFixed(5)}${l.tanker_capacity_m3?" · tanker "+l.tanker_capacity_m3+" m³":""}${l.licence_no?" · "+l.licence_no:""}${l.notes?"<br>"+l.notes:""}</small>
+  <p style="margin:10px 0 0"><a class="btn1" href="request.html?loc=${l.id}">Create request</a> <button class="btn2" onclick="fly('${l.id}')">Locate</button> <button class="btn2" onclick="del('${l.id}')">Delete</button></p></div>`).join("")||'<div class="empty">No locations yet.</div>'},
+ e=>G("list").innerHTML=`Firestore error: ${e.message}`);
+</script></body></html>
+<nav class="glass-nav" aria-label="Bottom Navigation">
+  <a href="index.html" class="glass-nav__item" data-target="index.html">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 10.5L12 3l9 7.5" />
+      <path d="M5 9.5V19a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+    </svg>
+    <span class="glass-nav__label">Home</span>
+  </a>
+
+  <a href="sludge.html" class="glass-nav__item" data-target="sludge.html">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3.5c-4.4 5.2-6.8 8.5-6.8 11.7a6.8 6.8 0 0 0 13.6 0c0-3.2-2.4-6.5-6.8-11.7z" />
+      <path d="M8.5 15.5a3.8 3.8 0 0 0 3.2 2.2" />
+    </svg>
+    <span class="glass-nav__label">Sludge</span>
+  </a>
+
+  <a href="water.html" class="glass-nav__item" data-target="water.html">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3.5c-4.4 5.2-6.8 8.5-6.8 11.7a6.8 6.8 0 0 0 13.6 0c0-3.2-2.4-6.5-6.8-11.7z" />
+      <path d="M9.5 13.5c.8-.7 1.7-.7 2.5 0s1.7.7 2.5 0" />
+    </svg>
+    <span class="glass-nav__label">Water</span>
+  </a>
+
+  <a href="location.html" class="glass-nav__item" data-target="location.html">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 21s-6.5-5.7-6.5-11.2a6.5 6.5 0 1 1 13 0C18.5 15.3 12 21 12 21z" />
+      <circle cx="12" cy="9.8" r="2.2" />
+    </svg>
+    <span class="glass-nav__label">Location</span>
+  </a>
+
+  <a href="inspector.html" class="glass-nav__item" data-target="inspector.html">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+      <path d="M8.8 11l1.5 1.5 3-3" />
+    </svg>
+    <span class="glass-nav__label">Inspector</span>
+  </a>
+</nav>
+
+<style>
+  .glass-nav {
+    --gn-bg: rgba(255, 255, 255, 0.72);
+    --gn-border: rgba(255, 255, 255, 0.65);
+    --gn-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --gn-text: rgba(28, 28, 30, 0.58);
+    --gn-active: #007aff;
+    --gn-pill: rgba(0, 122, 255, 0.12);
+
+    position: fixed;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 9999px;
+
+    background: var(--gn-bg);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--gn-border);
+    box-shadow: var(--gn-shadow);
+
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .glass-nav {
+      --gn-bg: rgba(28, 28, 30, 0.72);
+      --gn-border: rgba(255, 255, 255, 0.14);
+      --gn-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --gn-text: rgba(235, 235, 245, 0.56);
+      --gn-active: #0a84ff;
+      --gn-pill: rgba(10, 132, 255, 0.18);
+    }
+  }
+
+  .glass-nav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 60px;
+    padding: 7px 12px;
+    border-radius: 9999px;
+    text-decoration: none;
+    color: var(--gn-text);
+    transition: color 0.2s ease, background-color 0.2s ease, transform 0.18s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  .glass-nav__item:hover {
+    color: var(--gn-active);
+  }
+
+  .glass-nav__item:active {
+    transform: scale(0.94);
+  }
+
+  .glass-nav__item.is-active {
+    color: var(--gn-active);
+    background: var(--gn-pill);
+  }
+
+  .glass-nav__icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .glass-nav__label {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+
+  @media (max-width: 400px) {
+    .glass-nav {
+      gap: 2px;
+      padding: 5px;
+    }
+
+    .glass-nav__item {
+      min-width: 52px;
+      padding: 7px 8px;
+    }
+
+    .glass-nav__label {
+      font-size: 10px;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const nav = document.querySelector('.glass-nav');
+    if (!nav) return;
+
+    const items = nav.querySelectorAll('.glass-nav__item');
+    const path = window.location.pathname;
+    const file = path.split('/').pop() || 'index.html';
+
+    items.forEach((item) => {
+      const target = item.getAttribute('data-target');
+      const isHome = target === '/index' && (path === '/' || path === '/index' || file === 'index.html');
+      const isPage = target && file === target;
+
+      if (isHome || isPage) {
+        item.classList.add('is-active');
+        item.setAttribute('aria-current', 'page');
+      }
+
+      item.addEventListener('click', (e) => {
+        if (!target) return;
+        e.preventDefault();
+        window.location.href = target;
+      });
+    });
+  })();
+</script></html>

@@ -1,0 +1,2346 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Muk | Sludge Management Services</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+            },
+            colors: {
+              gov: {
+                navy: "#0a2540",
+                navyDark: "#06182c",
+                blue: "#1d4ed8",
+                saffron: "#ea580c",
+                green: "#15803d",
+                gold: "#b45309",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      @media print {
+        body * {
+          visibility: hidden !important;
+        }
+
+        #manifest-print-preview,
+        #manifest-print-preview * {
+          visibility: visible !important;
+        }
+
+        #manifest-print-preview {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          border: 0 !important;
+          box-shadow: none !important;
+        }
+      }
+
+      details.tool-accordion > summary {
+        cursor: pointer;
+        list-style: none;
+      }
+
+      details.tool-accordion > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      details.tool-accordion > summary::after {
+        content: "+";
+        float: right;
+        color: #64748b;
+        font-weight: 700;
+      }
+
+      details.tool-accordion[open] > summary::after {
+        content: "-";
+      }
+    </style>
+  </head>
+  <body
+    class="bg-slate-50 text-slate-900 font-sans antialiased flex flex-col min-h-screen selection:bg-blue-700 selection:text-white"
+  >
+    <!-- Accessibility & Utility Top Bar -->
+    <div
+      class="bg-gov-navyDark text-slate-200 text-xs border-b border-slate-800"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between"
+      >
+        <div class="flex items-center space-x-3">
+          <span class="flex items-center gap-1.5 font-medium text-white">
+            <span
+              class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"
+            ></span>
+            MUK SLUDGE SERVICES
+          </span>
+        </div>
+
+        <div class="flex items-center space-x-3 sm:space-x-4">
+          <!-- Font Size Controls -->
+          <div
+            class="hidden sm:flex items-center space-x-1 border-r border-slate-700 pr-3"
+            aria-label="Font Size Controls"
+          >
+            <button
+              onclick="changeFontSize(-1)"
+              class="px-1.5 py-0.5 rounded hover:bg-slate-800 text-slate-300 hover:text-white transition"
+              title="Decrease font size"
+            >
+              A-
+            </button>
+            <button
+              onclick="changeFontSize(0)"
+              class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-semibold"
+              title="Reset font size"
+            >
+              A
+            </button>
+            <button
+              onclick="changeFontSize(1)"
+              class="px-1.5 py-0.5 rounded hover:bg-slate-800 text-slate-300 hover:text-white transition"
+              title="Increase font size"
+            >
+              A+
+            </button>
+          </div>
+
+          <!-- Language Selector -->
+          <div class="flex items-center space-x-1">
+            <i data-lucide="globe" class="w-3.5 h-3.5 text-slate-400"></i>
+            <select
+              id="lang-select"
+              onchange="setLanguage(this.value)"
+              class="bg-transparent text-slate-200 focus:outline-none cursor-pointer font-medium"
+            >
+              <option value="en" class="bg-gov-navyDark">English</option>
+              <option value="hi" class="bg-gov-navyDark">हिन्दी (Hindi)</option>
+              <option value="kn" class="bg-gov-navyDark">
+                ಕನ್ನಡ (Kannada)
+              </option>
+              <option value="ta" class="bg-gov-navyDark">தமிழ் (Tamil)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Header / Branding -->
+    <header
+      class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4"
+      >
+        <!-- Company Brand & Portal Title -->
+        <a href="#" class="flex items-center gap-3.5 group">
+          <img
+            src="1.jpg"
+            alt="Muk sludge management logo"
+            class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-contain border border-slate-200 bg-white p-1 shadow-sm shrink-0"
+          />
+          <div>
+            <span
+              class="block text-[11px] font-bold tracking-wider uppercase text-orange-600"
+              >Sludge Collection & Treatment Portal</span
+            >
+            <h1
+              class="text-lg sm:text-xl font-extrabold text-gov-navy tracking-tight leading-tight"
+            >
+              Muk Sludge Management
+            </h1>
+            <span class="hidden sm:block text-xs text-slate-500 font-medium"
+              >Collection · Treatment · Compliance</span
+            >
+          </div>
+        </a>
+
+        <!-- Desktop Navigation & Auth -->
+        <div class="hidden lg:flex items-center space-x-6">
+          <nav
+            class="flex items-center space-x-5 text-sm font-semibold text-slate-700"
+          >
+            <a href="#services" class="hover:text-gov-blue transition">Services</a>
+            <a href="#sludge-types" class="hover:text-gov-blue transition">Sludge Types</a>
+            <a href="#departments" class="hover:text-gov-blue transition">Contact</a>
+          </nav>
+
+          <div class="h-6 w-px bg-slate-200"></div>
+
+          <div class="flex items-center space-x-2.5">
+            <button
+              onclick="openModal('loginModal')"
+              class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-gov-navy hover:bg-blue-900 shadow-sm transition flex items-center gap-1.5"
+            >
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+              Company Login
+            </button>
+            <button
+              onclick="openModal('registerModal')"
+              class="px-4 py-2 rounded-lg text-sm font-semibold text-gov-navy border border-slate-300 hover:bg-slate-100 transition flex items-center gap-1.5"
+            >
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              Partner Enquiry
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button
+          onclick="toggleMobileMenu()"
+          class="lg:hidden p-2.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100"
+          aria-label="Open Navigation Menu"
+        >
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div
+        id="mobile-menu"
+        class="hidden lg:hidden bg-white border-t border-slate-200 px-4 pt-3 pb-5 space-y-3 shadow-lg"
+      >
+        <nav
+          class="flex flex-col space-y-2 text-sm font-semibold text-slate-700"
+        >
+          <a
+            href="#services"
+            onclick="toggleMobileMenu()"
+            class="px-3 py-2 rounded-lg hover:bg-slate-100"
+            >Services</a
+          >
+          <a
+            href="#sludge-types"
+            onclick="toggleMobileMenu()"
+            class="px-3 py-2 rounded-lg hover:bg-slate-100"
+            >Sludge Types</a
+          >
+          <a
+            href="#departments"
+            onclick="toggleMobileMenu()"
+            class="px-3 py-2 rounded-lg hover:bg-slate-100"
+            >Contact & Support</a
+          >
+        </nav>
+        <div class="pt-2 border-t border-slate-200 grid grid-cols-2 gap-2.5">
+          <button
+            onclick="
+              toggleMobileMenu();
+              openModal('loginModal');
+            "
+            class="w-full py-2.5 rounded-lg text-sm font-semibold text-gov-navy border border-slate-300 hover:bg-slate-100"
+          >
+            Company Login
+          </button>
+          <button
+            onclick="
+              toggleMobileMenu();
+              openModal('registerModal');
+            "
+            class="w-full py-2.5 rounded-lg text-sm font-semibold text-white bg-gov-blue hover:bg-blue-800"
+          >
+            Partner Enquiry
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content" class="flex-grow">
+      <!-- Hero Banner Section -->
+      <section
+        class="relative bg-gradient-to-br from-gov-navy via-[#0f3460] to-gov-navyDark text-white overflow-hidden"
+      >
+        <!-- Subtle Geometric Grid Overlay -->
+        <div
+          class="absolute inset-0 opacity-10"
+          style="
+            background-image: radial-gradient(#ffffff 1px, transparent 1px);
+            background-size: 24px 24px;
+          "
+        ></div>
+
+        <div
+          class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-12"
+        >
+          <div class="max-w-3xl mx-auto text-center">
+            <div
+              class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs font-semibold mb-5"
+            >
+              <i data-lucide="recycle" class="w-4 h-4"></i>
+              Sludge Collection & Treatment Services
+            </div>
+
+            <h2
+              class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight mb-4"
+            >
+              Responsible Sludge Management, From Pickup to Processing
+            </h2>
+
+            <p
+              class="text-slate-300 text-base sm:text-lg mb-5 max-w-2xl mx-auto"
+            >
+              Book collection and treatment support for septic, sewage, or
+              industrial sludge.
+            </p>
+
+            <!-- Unified Search Bar -->
+            <div
+              class="bg-white p-1.5 sm:p-2 rounded-2xl shadow-xl max-w-2xl mx-auto flex flex-col sm:flex-row gap-2"
+            >
+              <div class="relative flex-grow flex items-center">
+                <i
+                  data-lucide="search"
+                  class="w-5 h-5 text-slate-400 ml-3.5 shrink-0"
+                ></i>
+                <input
+                  type="text"
+                  id="service-search"
+                  onkeyup="filterServices()"
+                  placeholder="Search septic, sewage, industrial sludge, collection..."
+                  class="w-full px-3 py-3 text-slate-900 placeholder-slate-400 text-sm sm:text-base focus:outline-none rounded-xl"
+                />
+              </div>
+              <button
+                onclick="scrollToServices()"
+                class="px-6 py-3 rounded-xl bg-gov-blue hover:bg-blue-800 text-white font-semibold text-sm sm:text-base transition shadow-sm shrink-0"
+              >
+                Find a Service
+              </button>
+            </div>
+
+            <!-- Popular Search Tags -->
+            <div
+              class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-300"
+            >
+              <span class="font-semibold text-slate-400">Explore:</span>
+              <button
+                onclick="quickSearch('Septic')"
+                class="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 transition"
+              >
+                Septic Tank Sludge
+              </button>
+              <button
+                onclick="quickSearch('Sewage')"
+                class="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 transition"
+              >
+                Sewage Sludge
+              </button>
+              <button
+                onclick="quickSearch('Industrial')"
+                class="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 transition"
+              >
+                Industrial Sludge
+              </button>
+              <button
+                onclick="quickSearch('Grease')"
+                class="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 transition"
+              >
+                Grease Trap Waste
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Service Summary Bar -->
+      <section
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-7 relative z-10"
+      >
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+          <div
+            class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 shadow-sm flex items-center gap-3.5"
+          >
+            <div
+              class="w-11 h-11 rounded-lg bg-blue-50 text-gov-blue flex items-center justify-center shrink-0"
+            >
+              <i data-lucide="layers" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-xl sm:text-2xl font-extrabold text-gov-navy">
+                4
+              </div>
+              <div class="text-xs font-medium text-slate-500">
+                Sludge Categories
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 shadow-sm flex items-center gap-3.5"
+          >
+            <div
+              class="w-11 h-11 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"
+            >
+              <i data-lucide="file-check-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-xl sm:text-2xl font-extrabold text-gov-navy">
+                8
+              </div>
+              <div class="text-xs font-medium text-slate-500">
+                Service Options
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 shadow-sm flex items-center gap-3.5"
+          >
+            <div
+              class="w-11 h-11 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center shrink-0"
+            >
+              <i data-lucide="building-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-xl sm:text-2xl font-extrabold text-gov-navy">
+                4
+              </div>
+              <div class="text-xs font-medium text-slate-500">
+                Service Sectors
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 shadow-sm flex items-center gap-3.5"
+          >
+            <div
+              class="w-11 h-11 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0"
+            >
+              <i data-lucide="clock" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-xl sm:text-2xl font-extrabold text-gov-navy">
+                24/7
+              </div>
+              <div class="text-xs font-medium text-slate-500">
+                Online Requests
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sludge Services Directory -->
+      <section
+        id="services"
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10"
+      >
+        <div
+          id="sludge-types"
+          class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5"
+        >
+          <div>
+            <span
+              class="text-xs font-bold uppercase tracking-wider text-gov-blue"
+              >Sludge Management</span
+            >
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-gov-navy mt-1">
+              Sludge Types & Services
+            </h3>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div class="flex flex-wrap gap-2" id="category-filters">
+            <button
+              onclick="filterByCategory('all', this)"
+              class="cat-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gov-navy text-white transition"
+            >
+              All Services
+            </button>
+            <button
+              onclick="filterByCategory('domestic', this)"
+              class="cat-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition"
+            >
+              Domestic
+            </button>
+            <button
+              onclick="filterByCategory('industrial', this)"
+              class="cat-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition"
+            >
+              Industrial
+            </button>
+            <button
+              onclick="filterByCategory('municipal', this)"
+              class="cat-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition"
+            >
+              Municipal
+            </button>
+            <button
+              onclick="filterByCategory('commercial', this)"
+              class="cat-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition"
+            >
+              Commercial
+            </button>
+          </div>
+        </div>
+
+        <!-- Services Grid -->
+        <div
+          id="services-grid"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+        >
+          <!-- Service Card 1 -->
+          <div
+            class="service-card bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between"
+            data-category="domestic"
+            data-keywords="septic tank septage domestic sludge desludging"
+          >
+            <div>
+              <div
+                class="w-11 h-11 rounded-xl bg-blue-50 text-gov-blue flex items-center justify-center mb-4"
+              >
+                <i data-lucide="droplet" class="w-6 h-6"></i>
+              </div>
+              <h4 class="font-bold text-base text-gov-navy mb-1.5">
+                Septic Tank Sludge
+              </h4>
+              <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                Scheduled emptying and collection of household septic tanks
+                and onsite sanitation systems.
+              </p>
+            </div>
+            <button
+              onclick="openServiceModal('Septic Tank Sludge Collection')"
+              class="w-full py-2 px-3 rounded-lg bg-slate-50 hover:bg-gov-blue text-gov-blue hover:text-white border border-slate-200 hover:border-gov-blue text-xs font-semibold transition flex items-center justify-center gap-1.5"
+            >
+              Request Collection <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Service Card 2 -->
+          <div
+            class="service-card bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between"
+            data-category="municipal"
+            data-keywords="sewage sludge wastewater stp municipal treatment plant"
+          >
+            <div>
+              <div
+                class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-4"
+              >
+                <i data-lucide="waves" class="w-6 h-6"></i>
+              </div>
+              <h4 class="font-bold text-base text-gov-navy mb-1.5">
+                Sewage Treatment Sludge
+              </h4>
+              <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                Collection and handling of residual sludge from sewage treatment
+                plants (STPs).
+              </p>
+            </div>
+            <button
+              onclick="openServiceModal('Sewage Treatment Sludge Collection')"
+              class="w-full py-2 px-3 rounded-lg bg-slate-50 hover:bg-gov-blue text-gov-blue hover:text-white border border-slate-200 hover:border-gov-blue text-xs font-semibold transition flex items-center justify-center gap-1.5"
+            >
+              Request Collection <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Service Card 3 -->
+          <div
+            class="service-card bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between"
+            data-category="industrial"
+            data-keywords="industrial sludge effluent etp wastewater"
+          >
+            <div>
+              <div
+                class="w-11 h-11 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center mb-4"
+              >
+                <i data-lucide="factory" class="w-6 h-6"></i>
+              </div>
+              <h4 class="font-bold text-base text-gov-navy mb-1.5">
+                Industrial ETP Sludge
+              </h4>
+              <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                Managed collection for effluent treatment plant (ETP) residues
+                and industrial wastewater sludge.
+              </p>
+            </div>
+            <button
+              onclick="openServiceModal('Industrial ETP Sludge Collection')"
+              class="w-full py-2 px-3 rounded-lg bg-slate-50 hover:bg-gov-blue text-gov-blue hover:text-white border border-slate-200 hover:border-gov-blue text-xs font-semibold transition flex items-center justify-center gap-1.5"
+            >
+              Request Collection <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Service Card 4 -->
+          <div
+            class="service-card bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between"
+            data-category="commercial"
+            data-keywords="grease trap kitchen fat oil restaurant commercial"
+          >
+            <div>
+              <div
+                class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mb-4"
+              >
+                <i data-lucide="utensils" class="w-6 h-6"></i>
+              </div>
+              <h4 class="font-bold text-base text-gov-navy mb-1.5">
+                Grease Trap Waste
+              </h4>
+              <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                Routine grease-trap cleaning and waste pickup for kitchens,
+                restaurants, and food businesses.
+              </p>
+            </div>
+            <button
+              onclick="openServiceModal('Grease Trap Waste Collection')"
+              class="w-full py-2 px-3 rounded-lg bg-slate-50 hover:bg-gov-blue text-gov-blue hover:text-white border border-slate-200 hover:border-gov-blue text-xs font-semibold transition flex items-center justify-center gap-1.5"
+            >
+              Book Pickup <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Service Card 5 -->
+          <div
+            class="service-card bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between"
+            data-category="municipal"
+            data-keywords="drain desilting stormwater silt municipal"
+          >
+            <div>
+              <div
+                class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center mb-4"
+              >
+                <i data-lucide="waves" class="w-6 h-6"></i>
+              </div>
+              <h4 class="font-bold text-base text-gov-navy mb-1.5">
+                Drain & Grit Removal
+              </h4>
+              <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                Removal and collection of drain silt, grit, and wet residues
+                from municipal networks.
+              </p>
+            </div>
+            <button
+              onclick="openServiceModal('Drain Silt & Grit Removal')"
+              class="w-full py-2 px-3 rounded-lg bg-slate-50 hover:bg-gov-blue text-gov-blue hover:text-white border border-slate-200 hover:border-gov-blue text-xs font-semibold transition flex items-center justify-center gap-1.5"
+            >
+              Request Service <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Service Card 6 -->
+          <div
+            class="service-card bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between"
+            data-category="industrial"
+            data-keywords="sludge transport tanker haulage logistics"
+          >
+            <div>
+              <div
+                class="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center mb-4"
+              >
+                <i data-lucide="truck" class="w-6 h-6"></i>
+              </div>
+              <h4 class="font-bold text-base text-gov-navy mb-1.5">
+                Sludge Transportation
+              </h4>
+              <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                Coordinated tanker and transport services from your site to a
+                designated receiving facility.
+              </p>
+            </div>
+            <button
+              onclick="openServiceModal('Sludge Transportation')"
+              class="w-full py-2 px-3 rounded-lg bg-slate-50 hover:bg-gov-blue text-gov-blue hover:text-white border border-slate-200 hover:border-gov-blue text-xs font-semibold transition flex items-center justify-center gap-1.5"
+            >
+              Arrange Transport <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Service Card 7 -->
+          <div
+            class="service-card bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between"
+            data-category="municipal"
+            data-keywords="dewatering treatment processing sludge volume"
+          >
+            <div>
+              <div
+                class="w-11 h-11 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center mb-4"
+              >
+                <i data-lucide="recycle" class="w-6 h-6"></i>
+              </div>
+              <h4 class="font-bold text-base text-gov-navy mb-1.5">
+                Dewatering & Treatment
+              </h4>
+              <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                Support for sludge dewatering, processing, and responsible
+                downstream handling.
+              </p>
+            </div>
+            <button
+              onclick="openServiceModal('Sludge Dewatering & Treatment')"
+              class="w-full py-2 px-3 rounded-lg bg-slate-50 hover:bg-gov-blue text-gov-blue hover:text-white border border-slate-200 hover:border-gov-blue text-xs font-semibold transition flex items-center justify-center gap-1.5"
+            >
+              Request Service <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Service Card 8 -->
+          <div
+            class="service-card bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between"
+            data-category="industrial"
+            data-keywords="manifest disposal documentation compliance waste records"
+          >
+            <div>
+              <div
+                class="w-11 h-11 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center mb-4"
+              >
+                <i data-lucide="clipboard-check" class="w-6 h-6"></i>
+              </div>
+              <h4 class="font-bold text-base text-gov-navy mb-1.5">
+                Waste Records & Compliance
+              </h4>
+              <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                Request service records and collection documentation for your
+                site and waste stream.
+              </p>
+            </div>
+            <button
+              onclick="openServiceModal('Waste Records & Compliance')"
+              class="w-full py-2 px-3 rounded-lg bg-slate-50 hover:bg-gov-blue text-gov-blue hover:text-white border border-slate-200 hover:border-gov-blue text-xs font-semibold transition flex items-center justify-center gap-1.5"
+            >
+              Request Records
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Empty Search State -->
+        <div
+          id="no-services-msg"
+          class="hidden text-center py-8 bg-white rounded-xl border border-slate-200 mt-4"
+        >
+          <i
+            data-lucide="search-x"
+            class="w-10 h-10 text-slate-400 mx-auto mb-2"
+          ></i>
+          <p class="text-sm font-semibold text-slate-700">
+            No matching sludge services found.
+          </p>
+          <button
+            onclick="resetFilters()"
+            class="mt-3 px-4 py-1.5 rounded-lg bg-gov-blue text-white text-xs font-semibold"
+          >
+            Reset Search
+          </button>
+        </div>
+      </section>
+
+      <!-- Organic Sludge Reduction & Treatment -->
+      <section
+        id="organic-techniques"
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10"
+      >
+        <div
+          class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-5"
+        >
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-gov-blue"
+              >Practical Methods</span
+            >
+            <h3 class="text-2xl font-extrabold text-gov-navy mt-1">
+              Organic Sludge: Reduce, Recover, Reuse
+            </h3>
+          </div>
+          <p class="max-w-xl text-sm text-slate-600">
+            Choose treatment methods based on test results and process needs.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <article class="bg-white rounded-xl border border-slate-200 p-4">
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="w-9 h-9 rounded-lg bg-blue-50 text-gov-blue flex items-center justify-center">
+                <i data-lucide="settings-2" class="w-5 h-5"></i>
+              </span>
+              <h4 class="font-bold text-sm text-gov-navy">
+                Optimize the Treatment Process
+              </h4>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Adjust aeration, biological loading, and sludge wasting using
+              routine effluent tests.
+            </p>
+          </article>
+
+          <article class="bg-white rounded-xl border border-slate-200 p-4">
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
+                <i data-lucide="flame" class="w-5 h-5"></i>
+              </span>
+              <h4 class="font-bold text-sm text-gov-navy">
+                Anaerobic Digestion
+              </h4>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Suitable organic sludge can yield biogas and less biodegradable
+              solids; treat digestate safely.
+            </p>
+          </article>
+
+          <article class="bg-white rounded-xl border border-slate-200 p-4">
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="w-9 h-9 rounded-lg bg-cyan-50 text-cyan-700 flex items-center justify-center">
+                <i data-lucide="droplets" class="w-5 h-5"></i>
+              </span>
+              <h4 class="font-bold text-sm text-gov-navy">
+                Dewater Before Hauling
+              </h4>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Mechanical dewatering lowers water and haulage volume, but does
+              not remove contaminants.
+            </p>
+          </article>
+
+          <article class="bg-white rounded-xl border border-slate-200 p-4">
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <i data-lucide="sprout" class="w-5 h-5"></i>
+              </span>
+              <h4 class="font-bold text-sm text-gov-navy">
+                Compost Suitable Organics
+              </h4>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Compost tested, non-hazardous organics with bulking material;
+              use only where approved.
+            </p>
+          </article>
+        </div>
+
+        <p class="mt-4 text-xs text-slate-500">
+          Test each sludge stream. Never land-apply untreated sludge; follow
+          permits.
+        </p>
+      </section>
+
+      <!-- Sludge Lifecycle & Operations Toolkit -->
+      <section
+        id="operations-toolkit"
+        class="bg-slate-100 border-y border-slate-200 py-8 sm:py-10"
+      >
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-gov-blue">
+                Operations Toolkit
+              </span>
+              <h3 class="text-2xl font-extrabold text-gov-navy mt-1">
+                Sludge Lifecycle & Recovery Routes
+              </h3>
+            </div>
+            <p class="max-w-xl text-sm text-slate-600">
+              Classify each stream; recovery depends on testing, permits, and
+              facility approval.
+            </p>
+          </div>
+
+          <ol class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+            <li class="bg-white rounded-lg border border-slate-200 p-3 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-blue-100 text-gov-blue font-bold text-xs flex items-center justify-center">1</span>
+              <span class="text-sm font-semibold text-slate-800">Characterize</span>
+            </li>
+            <li class="bg-white rounded-lg border border-slate-200 p-3 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-blue-100 text-gov-blue font-bold text-xs flex items-center justify-center">2</span>
+              <span class="text-sm font-semibold text-slate-800">Thicken</span>
+            </li>
+            <li class="bg-white rounded-lg border border-slate-200 p-3 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-blue-100 text-gov-blue font-bold text-xs flex items-center justify-center">3</span>
+              <span class="text-sm font-semibold text-slate-800">Condition</span>
+            </li>
+            <li class="bg-white rounded-lg border border-slate-200 p-3 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-blue-100 text-gov-blue font-bold text-xs flex items-center justify-center">4</span>
+              <span class="text-sm font-semibold text-slate-800">Dewater</span>
+            </li>
+            <li class="bg-white rounded-lg border border-slate-200 p-3 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-blue-100 text-gov-blue font-bold text-xs flex items-center justify-center">5</span>
+              <span class="text-sm font-semibold text-slate-800">Stabilize</span>
+            </li>
+          </ol>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <details class="tool-accordion bg-white rounded-xl border border-slate-200 p-4">
+              <summary class="font-bold text-gov-navy">Form-3 Style Batch Log</summary>
+              <div class="flex items-center justify-between gap-2 mt-3 mb-3">
+                <p class="text-[11px] text-slate-500">Saved in this browser only.</p>
+                <span class="text-[10px] font-bold uppercase text-blue-700 bg-blue-50 px-2 py-1 rounded">Local demo</span>
+              </div>
+              <form id="batch-log-form" onsubmit="addSludgeBatch(event)" class="grid grid-cols-2 gap-2.5">
+                <label class="text-xs font-medium text-slate-700">
+                  Batch ID
+                  <input id="batch-id" required maxlength="32" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm" placeholder="e.g. MUK-001" />
+                </label>
+                <label class="text-xs font-medium text-slate-700">
+                  Sludge stream
+                  <select id="batch-stream" required class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm">
+                    <option value="organic">Organic / biological</option>
+                    <option value="mineral">Non-hazardous mineral</option>
+                    <option value="oily">Oily / high-calorific</option>
+                    <option value="hazardous">Hazardous / metal-bearing</option>
+                  </select>
+                </label>
+                <label class="text-xs font-medium text-slate-700">
+                  Storage start date
+                  <input id="batch-date" type="date" required class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm" />
+                </label>
+                <label class="text-xs font-medium text-slate-700">
+                  Wet mass (tonnes)
+                  <input id="batch-mass" type="number" min="0.01" step="0.01" required class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm" placeholder="e.g. 2.5" />
+                </label>
+                <button type="submit" class="col-span-2 rounded-lg bg-gov-blue px-3 py-2 text-sm font-semibold text-white hover:bg-blue-800">
+                  Add batch to local log
+                </button>
+              </form>
+
+              <div class="mt-4 overflow-x-auto">
+                <table class="w-full min-w-[460px] text-left text-xs">
+                  <thead class="border-b border-slate-200 text-slate-500">
+                    <tr>
+                      <th class="py-2 pr-2">Batch / stream</th>
+                      <th class="py-2 pr-2">Stored</th>
+                      <th class="py-2 pr-2">Reminder</th>
+                      <th class="py-2">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="batch-log-body" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+              <p class="mt-2 text-[10px] text-slate-500">
+                Demo reminder only; verify your applicable storage limit.
+              </p>
+            </details>
+
+            <details class="tool-accordion bg-white rounded-xl border border-slate-200 p-4">
+              <summary class="font-bold text-gov-navy">Dewatering Cost-Savings Estimate</summary>
+              <p class="text-[11px] text-slate-500 mb-3">Haulage estimate only; excludes treatment and equipment costs.</p>
+              <form id="dewatering-form" onsubmit="calculateDewateringSavings(event)" class="grid grid-cols-2 gap-2.5">
+                <label class="text-xs font-medium text-slate-700">
+                  Wet mass (tonnes)
+                  <input id="calc-mass" type="number" min="0.01" step="0.01" value="10" required class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm" />
+                </label>
+                <label class="text-xs font-medium text-slate-700">
+                  Current dry solids (%)
+                  <input id="calc-current-solids" type="number" min="0.1" max="99" step="0.1" value="5" required class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm" />
+                </label>
+                <label class="text-xs font-medium text-slate-700">
+                  Target dry solids (%)
+                  <input id="calc-target-solids" type="number" min="0.1" max="99" step="0.1" value="35" required class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm" />
+                </label>
+                <label class="text-xs font-medium text-slate-700">
+                  Haulage rate (₹ / tonne)
+                  <input id="calc-rate" type="number" min="0" step="1" value="1200" required class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm" />
+                </label>
+                <button type="submit" class="col-span-2 rounded-lg bg-gov-navy px-3 py-2 text-sm font-semibold text-white hover:bg-blue-900">
+                  Calculate estimate
+                </button>
+              </form>
+              <div id="dewatering-result" class="mt-4 hidden" aria-live="polite">
+                <div class="space-y-2 text-xs">
+                  <div>
+                    <div class="flex justify-between"><span>Before dewatering</span><strong id="cost-before"></strong></div>
+                    <div class="mt-1 h-2 rounded bg-slate-100"><div id="cost-before-bar" class="h-2 rounded bg-slate-500"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between"><span>After dewatering</span><strong id="cost-after"></strong></div>
+                    <div class="mt-1 h-2 rounded bg-slate-100"><div id="cost-after-bar" class="h-2 rounded bg-emerald-600"></div></div>
+                  </div>
+                  <p class="font-bold text-emerald-800">
+                    Estimated haulage reduction: <span id="cost-saved"></span>
+                  </p>
+                  <p id="mass-after-dewatering" class="text-[10px] text-slate-500"></p>
+                </div>
+              </div>
+              <p class="mt-3 text-[10px] text-slate-500">
+                Assumes dry solids are conserved; actual results vary.
+              </p>
+            </details>
+          </div>
+
+          <details id="manifest-details" class="tool-accordion bg-white rounded-xl border border-slate-200 p-4">
+            <summary class="font-bold text-gov-navy">Form-10 Transport Manifest Preview</summary>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+              <div>
+                <p class="text-[11px] text-slate-500">Draft preview only — not an official statutory form.</p>
+              </div>
+              <button type="button" onclick="printManifest()" class="no-print rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-gov-navy hover:bg-slate-50">
+                Print manifest preview
+              </button>
+            </div>
+            <form id="manifest-form" onsubmit="updateManifestPreview(event)" class="no-print grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <label class="text-xs font-medium text-slate-700">
+                Generator / site
+                <input id="manifest-generator" required class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm" />
+              </label>
+              <label class="text-xs font-medium text-slate-700">
+                Transporter
+                <input id="manifest-transporter" required class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm" />
+              </label>
+              <label class="text-xs font-medium text-slate-700">
+                Receiving facility
+                <input id="manifest-receiver" required class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm" />
+              </label>
+              <label class="text-xs font-medium text-slate-700">
+                Waste stream / category
+                <input id="manifest-stream" required class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm" />
+              </label>
+              <label class="text-xs font-medium text-slate-700">
+                Quantity (tonnes)
+                <input id="manifest-quantity" type="number" min="0.01" step="0.01" required class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm" />
+              </label>
+              <label class="text-xs font-medium text-slate-700">
+                Manifest / batch reference
+                <input id="manifest-reference" required class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm" />
+              </label>
+              <button type="submit" class="sm:col-span-3 rounded-lg bg-gov-blue px-3 py-2 text-sm font-semibold text-white hover:bg-blue-800">
+                Build preview
+              </button>
+            </form>
+
+            <div id="manifest-print-preview" class="mt-4 rounded-lg border border-dashed border-slate-300 p-4">
+              <h5 class="font-bold text-slate-900">Waste Transport Manifest — Draft Preview</h5>
+              <p class="text-[10px] text-slate-500 mt-1">Planning draft only. Verify current Form-10 requirements with your State PCB.</p>
+              <div class="grid grid-cols-2 gap-2 mt-3 text-xs">
+                <p><strong>Generator:</strong> <span id="preview-generator">—</span></p>
+                <p><strong>Transporter:</strong> <span id="preview-transporter">—</span></p>
+                <p><strong>Receiving facility:</strong> <span id="preview-receiver">—</span></p>
+                <p><strong>Waste stream:</strong> <span id="preview-stream">—</span></p>
+                <p><strong>Quantity:</strong> <span id="preview-quantity">—</span></p>
+                <p><strong>Reference:</strong> <span id="preview-reference">—</span></p>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Service Notices -->
+      <section
+        id="notices"
+        class="bg-slate-100 border-y border-slate-200 py-8 sm:py-10"
+      >
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-5">
+                <div class="flex items-center gap-2.5">
+                  <span
+                    class="w-9 h-9 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center"
+                  >
+                    <i data-lucide="bell-ring" class="w-5 h-5"></i>
+                  </span>
+                  <h3 class="text-xl font-extrabold text-gov-navy">
+                    Service Notices
+                  </h3>
+                </div>
+                <span class="text-xs font-semibold text-gov-blue"
+                  >Service Guidance</span
+                >
+              </div>
+
+              <div class="divide-y divide-slate-100">
+                <div
+                  class="py-3.5 first:pt-0 flex items-start justify-between gap-4"
+                >
+                  <div>
+                    <div class="flex items-center gap-2 mb-1">
+                      <span
+                        class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-100 text-gov-blue"
+                        >Service Update</span
+                      >
+                      <span class="text-xs text-slate-400">25 Nov 2026</span>
+                    </div>
+                    <h4
+                      class="text-sm font-bold text-slate-800 hover:text-gov-blue cursor-pointer"
+                      onclick="showToast('Review the site-access details before booking a pickup.')"
+                    >
+                      Share tank access details when requesting a scheduled pickup
+                    </h4>
+                  </div>
+                  <button
+                    onclick="showToast('Service guidance selected.')"
+                    class="p-2 rounded-lg text-slate-500 hover:text-gov-blue hover:bg-slate-100 shrink-0"
+                    title="View Service Guidance"
+                  >
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                  </button>
+                </div>
+
+                <div class="py-3.5 flex items-start justify-between gap-4">
+                  <div>
+                    <div class="flex items-center gap-2 mb-1">
+                      <span
+                        class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-700"
+                        >Customer Reminder</span
+                      >
+                      <span class="text-xs text-slate-400">22 Nov 2026</span>
+                    </div>
+                    <h4
+                      class="text-sm font-bold text-slate-800 hover:text-gov-blue cursor-pointer"
+                      onclick="showToast('Please keep the collection access route clear.')"
+                    >
+                      Keep the access route clear for collection vehicles
+                    </h4>
+                  </div>
+                  <button
+                    onclick="showToast('Service guidance selected.')"
+                    class="p-2 rounded-lg text-slate-500 hover:text-gov-blue hover:bg-slate-100 shrink-0"
+                    title="View Service Guidance"
+                  >
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                  </button>
+                </div>
+
+                <div class="py-3.5 flex items-start justify-between gap-4">
+                  <div>
+                    <div class="flex items-center gap-2 mb-1">
+                      <span
+                        class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-100 text-amber-800"
+                        >Waste Handling</span
+                      >
+                      <span class="text-xs text-slate-400">18 Nov 2026</span>
+                    </div>
+                    <h4
+                      class="text-sm font-bold text-slate-800 hover:text-gov-blue cursor-pointer"
+                      onclick="showToast('Choose the correct sludge type when requesting service.')"
+                    >
+                      Identify the sludge type and site before booking a service
+                    </h4>
+                  </div>
+                  <button
+                    onclick="showToast('Service guidance selected.')"
+                    class="p-2 rounded-lg text-slate-500 hover:text-gov-blue hover:bg-slate-100 shrink-0"
+                    title="View Service Guidance"
+                  >
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                  </button>
+                </div>
+
+                <div
+                  class="py-3.5 last:pb-0 flex items-start justify-between gap-4"
+                >
+                  <div>
+                    <div class="flex items-center gap-2 mb-1">
+                      <span
+                        class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-purple-100 text-purple-700"
+                        >Service Enquiry</span
+                      >
+                      <span class="text-xs text-slate-400">14 Nov 2026</span>
+                    </div>
+                    <h4
+                      class="text-sm font-bold text-slate-800 hover:text-gov-blue cursor-pointer"
+                      onclick="showToast('Contact our team for recurring or multi-site collections.')"
+                    >
+                      Contact our team for recurring or multi-site collections
+                    </h4>
+                  </div>
+                  <button
+                    onclick="showToast('Service guidance selected.')"
+                    class="p-2 rounded-lg text-slate-500 hover:text-gov-blue hover:bg-slate-100 shrink-0"
+                    title="View Service Guidance"
+                  >
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Company Contact & Helpdesk Banner -->
+      <section
+        id="departments"
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10"
+      >
+        <div
+          class="bg-gov-navy rounded-2xl p-5 sm:p-7 text-white flex flex-col lg:flex-row items-center justify-between gap-5 shadow-md"
+        >
+          <div class="max-w-xl">
+            <span
+              class="text-xs font-bold uppercase tracking-wider text-amber-400"
+              >Collection Support</span
+            >
+            <h3 class="text-2xl sm:text-3xl font-extrabold mt-1 mb-2">
+              Need Help Planning a Collection?
+            </h3>
+            <p class="text-slate-300 text-sm">
+              Contact our team about collection and sludge services.
+            </p>
+          </div>
+
+          <div
+            class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full lg:w-auto"
+          >
+            <div
+              class="px-5 py-3.5 rounded-xl bg-white/10 border border-white/15 flex items-center gap-3"
+            >
+              <i
+                data-lucide="phone-call"
+                class="w-6 h-6 text-emerald-400 shrink-0"
+              ></i>
+              <div>
+                <span
+                  class="block text-[11px] text-slate-300 uppercase font-semibold"
+                  >Service Desk</span
+                >
+                <span class="text-lg font-extrabold tracking-wide"
+                  >Request a Callback</span
+                >
+              </div>
+            </div>
+
+            <button
+              onclick="openServiceModal('Collection Support Enquiry')"
+              class="px-6 py-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm transition shadow-sm flex items-center justify-center gap-2"
+            >
+              <i data-lucide="message-square-warning" class="w-4 h-4"></i>
+              Contact Our Team
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Portal Footer -->
+    <footer class="bg-gov-navyDark text-slate-300 border-t border-slate-800">
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-sm"
+      >
+        <div>
+          <div
+            class="flex items-center gap-2.5 text-white font-bold text-base mb-3"
+          >
+            <img
+              src="1.jpg"
+              alt=""
+              class="w-7 h-7 rounded-md object-contain bg-white p-0.5"
+            />
+            Muk Sludge Services
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed mb-4">
+            Sludge collection, treatment, and documentation services.
+          </p>
+          <div
+            class="flex items-center gap-2 text-xs text-emerald-400 font-semibold"
+          >
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            Service requests handled by Muk
+          </div>
+        </div>
+
+        <div>
+          <h4
+            class="text-white font-bold text-xs uppercase tracking-wider mb-3.5"
+          >
+            Quick Links
+          </h4>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li>
+              <a href="#services" class="hover:text-white transition"
+                >Sludge Collection Services</a
+              >
+            </li>
+            <li>
+              <a href="#notices" class="hover:text-white transition"
+                >Service Notices</a
+              >
+            </li>
+            <li>
+              <a href="#departments" class="hover:text-white transition"
+                >Contact & Support</a
+              >
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h4
+            class="text-white font-bold text-xs uppercase tracking-wider mb-3.5"
+          >
+            Service Information
+          </h4>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li>
+              <a
+                href="#"
+                onclick="showToast('Viewing Privacy Policy')"
+                class="hover:text-white transition"
+                >Privacy Notice</a
+              >
+            </li>
+            <li>
+              <a
+                href="#"
+                onclick="showToast('Viewing Terms of Use')"
+                class="hover:text-white transition"
+                >Service Terms</a
+              >
+            </li>
+            <li>
+              <a
+                href="#"
+                onclick="showToast('Viewing Accessibility Statement')"
+                class="hover:text-white transition"
+                >Accessibility</a
+              >
+            </li>
+            <li>
+              <a
+                href="#"
+                onclick="showToast('Viewing Hyperlinking Policy')"
+                class="hover:text-white transition"
+                >Waste Handling Guidance</a
+              >
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h4
+            class="text-white font-bold text-xs uppercase tracking-wider mb-3.5"
+          >
+            Portal Information
+          </h4>
+          <div
+            class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 text-xs space-y-1.5 text-slate-400"
+          >
+            <div class="flex justify-between">
+              <span>Portal:</span>
+              <span class="text-slate-200 font-medium">Service Requests</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Operator:</span>
+              <span class="text-slate-200 font-mono font-medium"
+              >Muk</span
+              >
+            </div>
+            <div class="flex justify-between">
+              <span>Support:</span>
+              <span class="text-slate-200 font-medium">Online</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copyright Bar -->
+      <div class="border-t border-slate-800 bg-[#04101e]">
+        <div
+          class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400"
+        >
+          <p>© 2026 Muk Sludge Services. All rights reserved.</p>
+          <p>
+            Muk company portal · Information subject to confirmation
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Company Login Modal -->
+    <div
+      id="loginModal"
+      class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-extrabold text-gov-navy">
+            Sludge Management Company Login
+          </h3>
+          <button
+            onclick="closeModal('loginModal')"
+            class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <form
+          onsubmit="
+            handleAuthSubmit(
+              event,
+              'loginModal',
+              'Demo sign-in only — authentication is not connected yet.',
+            )
+          "
+          class="space-y-4"
+        >
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Company Email / Mobile Number</label
+            >
+            <input
+              type="text"
+              required
+              placeholder="Enter your registered email or mobile"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gov-blue"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Password</label
+            >
+            <input
+              type="password"
+              required
+              placeholder="Enter your password"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gov-blue"
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full py-2.5 rounded-xl bg-gov-blue hover:bg-blue-800 text-white font-semibold text-sm transition"
+          >
+            Sign In to Company Portal
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Service Partner Enquiry Modal -->
+    <div
+      id="registerModal"
+      class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-extrabold text-gov-navy">
+            Service Partner Enquiry
+          </h3>
+          <button
+            onclick="closeModal('registerModal')"
+            class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <form
+          onsubmit="
+            handleAuthSubmit(
+              event,
+              'registerModal',
+              'Demo enquiry received — connect a backend to process it.',
+            )
+          "
+          class="space-y-4"
+        >
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Company / Contact Name</label
+            >
+            <input
+              type="text"
+              required
+              placeholder="Enter company or contact name"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gov-blue"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Contact Number</label
+            >
+            <input
+              type="tel"
+              required
+              placeholder="Enter a callback number"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gov-blue"
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full py-2.5 rounded-xl bg-gov-navy hover:bg-blue-900 text-white font-semibold text-sm transition"
+          >
+            Send Partner Enquiry
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Service Quick Apply Modal -->
+    <div
+      id="serviceModal"
+      class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200"
+      >
+        <div class="flex items-center justify-between mb-3">
+          <span
+            class="px-2.5 py-0.5 rounded bg-blue-50 text-gov-blue text-[11px] font-bold uppercase"
+            >Service Request</span
+          >
+          <button
+            onclick="closeModal('serviceModal')"
+            class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <h3
+          id="serviceModalTitle"
+          class="text-lg font-extrabold text-gov-navy mb-4"
+        >
+          Collection or Service Request
+        </h3>
+        <form onsubmit="submitServiceApplication(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Contact Name</label
+            >
+            <input
+              type="text"
+              required
+              placeholder="Enter contact name"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gov-blue"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >City / Municipal Area</label
+            >
+            <input
+              type="text"
+              required
+              placeholder="Enter your city or municipal area"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gov-blue"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Site Address / Access Notes</label
+            >
+            <textarea
+              rows="2"
+              required
+              placeholder="Enter the collection site address and access details"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gov-blue"
+            ></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Contact Number</label
+            >
+            <input
+              type="tel"
+              required
+              placeholder="Phone number"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gov-blue"
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm transition"
+          >
+            Submit Service Request
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div
+      id="toast"
+      class="fixed bottom-5 right-5 z-50 hidden bg-gov-navy text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-xs sm:text-sm font-medium flex items-center gap-2.5 max-w-sm"
+    >
+      <i
+        data-lucide="check-circle-2"
+        class="w-4 h-4 text-emerald-400 shrink-0"
+      ></i>
+      <span id="toast-msg">Notification</span>
+    </div>
+
+    <script>
+      const translations = {
+        "MUK SLUDGE SERVICES": ["MUK स्लज सेवाएँ", "MUK ಕೆಸರು ಸೇವೆಗಳು", "MUK கசடு சேவைகள்"],
+        "Sludge Collection & Treatment Portal": ["स्लज संग्रह और उपचार पोर्टल", "ಕೆಸರು ಸಂಗ್ರಹ ಮತ್ತು ಸಂಸ್ಕರಣಾ ಪೋರ್ಟಲ್", "கசடு சேகரிப்பு மற்றும் சிகிச்சைத் தளம்"],
+        "Collection · Treatment · Compliance": ["संग्रह · उपचार · अनुपालन", "ಸಂಗ್ರಹ · ಸಂಸ್ಕರಣೆ · ಅನುಸರಣೆ", "சேகரிப்பு · சிகிச்சை · இணக்கம்"],
+        "Services": ["सेवाएँ", "ಸೇವೆಗಳು", "சேவைகள்"],
+        "Sludge Types": ["स्लज के प्रकार", "ಕೆಸರಿನ ವಿಧಗಳು", "கசடு வகைகள்"],
+        "Contact": ["संपर्क", "ಸಂಪರ್ಕಿಸಿ", "தொடர்பு"],
+        "Contact & Support": ["संपर्क और सहायता", "ಸಂಪರ್ಕ ಮತ್ತು ಸಹಾಯ", "தொடர்பு மற்றும் ஆதரவு"],
+        "Company Login": ["कंपनी लॉगिन", "ಕಂಪನಿ ಲಾಗಿನ್", "நிறுவன உள்நுழைவு"],
+        "Partner Enquiry": ["भागीदार पूछताछ", "ಪಾಲುದಾರ ವಿಚಾರಣೆ", "கூட்டாளர் விசாரணை"],
+        "Sludge Collection & Treatment Services": ["स्लज संग्रह और उपचार सेवाएँ", "ಕೆಸರು ಸಂಗ್ರಹ ಮತ್ತು ಸಂಸ್ಕರಣಾ ಸೇವೆಗಳು", "கசடு சேகரிப்பு மற்றும் சிகிச்சை சேவைகள்"],
+        "Responsible Sludge Management, From Pickup to Processing": ["जिम्मेदार स्लज प्रबंधन — संग्रह से प्रसंस्करण तक", "ಜವಾಬ್ದಾರಿಯುತ ಕೆಸರು ನಿರ್ವಹಣೆ — ಸಂಗ್ರಹದಿಂದ ಸಂಸ್ಕರಣೆಯವರೆಗೆ", "பொறுப்பான கசடு மேலாண்மை — சேகரிப்பிலிருந்து செயலாக்கம் வரை"],
+        "Search septic, sewage, industrial sludge, collection...": ["सेप्टिक, सीवेज, औद्योगिक स्लज या संग्रह खोजें...", "ಸೆಪ್ಟಿಕ್, ಒಳಚರಂಡಿ, ಕೈಗಾರಿಕಾ ಕೆಸರು ಅಥವಾ ಸಂಗ್ರಹವನ್ನು ಹುಡುಕಿ...", "செப்டிக், கழிவுநீர், தொழில்துறை கசடு அல்லது சேகரிப்பைத் தேடுங்கள்..."],
+        "Find a Service": ["सेवा खोजें", "ಸೇವೆಯನ್ನು ಹುಡುಕಿ", "சேவையைத் தேடுங்கள்"],
+        "Explore:": ["देखें:", "ವೀಕ್ಷಿಸಿ:", "பார்க்க:"],
+        "Septic Tank Sludge": ["सेप्टिक टैंक स्लज", "ಸೆಪ್ಟಿಕ್ ಟ್ಯಾಂಕ್ ಕೆಸರು", "செப்டிக் தொட்டி கசடு"],
+        "Sewage Sludge": ["सीवेज स्लज", "ಒಳಚರಂಡಿ ಕೆಸರು", "கழிவுநீர் கசடு"],
+        "Industrial Sludge": ["औद्योगिक स्लज", "ಕೈಗಾರಿಕಾ ಕೆಸರು", "தொழில்துறை கசடு"],
+        "Grease Trap Waste": ["ग्रीस ट्रैप अपशिष्ट", "ಗ್ರೀಸ್ ಟ್ರ್ಯಾಪ್ ತ್ಯಾಜ್ಯ", "கிரீஸ் ட்ராப் கழிவு"],
+        "Sludge Categories": ["स्लज की श्रेणियाँ", "ಕೆಸರಿನ ವರ್ಗಗಳು", "கசடு வகைகள்"],
+        "Service Options": ["सेवा विकल्प", "ಸೇವಾ ಆಯ್ಕೆಗಳು", "சேவை விருப்பங்கள்"],
+        "Service Sectors": ["सेवा क्षेत्र", "ಸೇವಾ ವಲಯಗಳು", "சேவைத் துறைகள்"],
+        "Online Requests": ["ऑनलाइन अनुरोध", "ಆನ್‌ಲೈನ್ ವಿನಂತಿಗಳು", "ஆன்லைன் கோரிக்கைகள்"],
+        "Sludge Management": ["स्लज प्रबंधन", "ಕೆಸರು ನಿರ್ವಹಣೆ", "கசடு மேலாண்மை"],
+        "Sludge Types & Services": ["स्लज के प्रकार और सेवाएँ", "ಕೆಸರಿನ ವಿಧಗಳು ಮತ್ತು ಸೇವೆಗಳು", "கசடு வகைகள் மற்றும் சேவைகள்"],
+        "All Services": ["सभी सेवाएँ", "ಎಲ್ಲಾ ಸೇವೆಗಳು", "அனைத்து சேவைகள்"],
+        "Domestic": ["घरेलू", "ಗೃಹಬಳಕೆ", "வீட்டு"],
+        "Industrial": ["औद्योगिक", "ಕೈಗಾರಿಕಾ", "தொழில்துறை"],
+        "Municipal": ["नगरपालिका", "ನಗರಪಾಲಿಕೆ", "நகராட்சி"],
+        "Commercial": ["व्यावसायिक", "ವಾಣಿಜ್ಯ", "வணிக"],
+        "Scheduled emptying and collection of household septic tanks and onsite sanitation systems.": ["घरेलू सेप्टिक टैंक और स्थल-आधारित स्वच्छता प्रणालियों की निर्धारित सफाई और संग्रह।", "ಮನೆಯ ಸೆಪ್ಟಿಕ್ ಟ್ಯಾಂಕ್‌ಗಳು ಮತ್ತು ಸ್ಥಳೀಯ ನೈರ್ಮಲ್ಯ ವ್ಯವಸ್ಥೆಗಳ ನಿಗದಿತ ಸ್ವಚ್ಛತೆ ಮತ್ತು ಸಂಗ್ರಹ.", "வீட்டு செப்டிக் தொட்டிகள் மற்றும் வளாக சுகாதார அமைப்புகளை திட்டமிட்டு சுத்தம் செய்து சேகரித்தல்."],
+        "Sewage Treatment Sludge": ["सीवेज उपचार स्लज", "ಕೊಳಚೆನೀರು ಸಂಸ್ಕರಣೆಯ ಕೆಸರು", "கழிவுநீர் சுத்திகரிப்பு கசடு"],
+        "Collection and handling of residual sludge from sewage treatment plants (STPs).": ["सीवेज उपचार संयंत्रों (STP) से बचे स्लज का संग्रह और प्रबंधन।", "ಕೊಳಚೆನೀರು ಸಂಸ್ಕರಣಾ ಘಟಕಗಳ (STP) ಉಳಿಕೆ ಕೆಸರಿನ ಸಂಗ್ರಹ ಮತ್ತು ನಿರ್ವಹಣೆ.", "கழிவுநீர் சுத்திகரிப்பு நிலையங்களில் (STP) உருவாகும் மீதிக் கசடை சேகரித்து கையாளுதல்."],
+        "Industrial ETP Sludge": ["औद्योगिक ETP स्लज", "ಕೈಗಾರಿಕಾ ETP ಕೆಸರು", "தொழில்துறை ETP கசடு"],
+        "Managed collection for effluent treatment plant (ETP) residues and industrial wastewater sludge.": ["अपशिष्ट जल उपचार संयंत्र (ETP) के अवशेषों और औद्योगिक स्लज का व्यवस्थित संग्रह।", "ಕೈಗಾರಿಕಾ ತ್ಯಾಜ್ಯನೀರು ಸಂಸ್ಕರಣಾ ಘಟಕದ (ETP) ಉಳಿಕೆ ಮತ್ತು ಕೆಸರಿನ ಸಂಗ್ರಹ.", "தொழில்துறை கழிவுநீர் சுத்திகரிப்பு நிலைய (ETP) மீதிகள் மற்றும் கசடை ஒழுங்காக சேகரித்தல்."],
+        "Routine grease-trap cleaning and waste pickup for kitchens, restaurants, and food businesses.": ["रसोई, रेस्तरां और खाद्य व्यवसायों के लिए ग्रीस ट्रैप की नियमित सफाई और अपशिष्ट संग्रह।", "ಅಡುಗೆಮನೆ, ರೆಸ್ಟೋರೆಂಟ್ ಮತ್ತು ಆಹಾರ ಉದ್ಯಮಗಳಿಗೆ ಗ್ರೀಸ್ ಟ್ರ್ಯಾಪ್ ಸ್ವಚ್ಛತೆ ಮತ್ತು ತ್ಯಾಜ್ಯ ಸಂಗ್ರಹ.", "சமையலறைகள், உணவகங்கள் மற்றும் உணவு நிறுவனங்களுக்கான கிரீஸ் ட்ராப் சுத்தம் மற்றும் கழிவு சேகரிப்பு."],
+        "Drain & Grit Removal": ["नाली की गाद और कंकड़ हटाना", "ಚರಂಡಿ ಕೆಸರು ಮತ್ತು ಕಸ ತೆಗೆಯುವಿಕೆ", "வடிகால் சேறு மற்றும் மணல் அகற்றம்"],
+        "Removal and collection of drain silt, grit, and wet residues from municipal networks.": ["नगरपालिका नालों से गाद, कंकड़ और गीले अवशेष हटाकर संग्रह करना।", "ನಗರಪಾಲಿಕೆ ಜಾಲಗಳಿಂದ ಹೂಳು, ಮರಳು ಮತ್ತು ತೇವ ಉಳಿಕೆಗಳನ್ನು ತೆಗೆದು ಸಂಗ್ರಹಿಸುವುದು.", "நகராட்சி வடிகால் வலையிலிருந்து சேறு, மணல் மற்றும் ஈரமான மீதிகளை அகற்றி சேகரித்தல்."],
+        "Sludge Transportation": ["स्लज परिवहन", "ಕೆಸರು ಸಾಗಣೆ", "கசடு போக்குவரத்து"],
+        "Coordinated tanker and transport services from your site to a designated receiving facility.": ["आपके स्थल से निर्धारित प्राप्ति केंद्र तक टैंकर और परिवहन सेवा।", "ನಿಮ್ಮ ಸ್ಥಳದಿಂದ ಗೊತ್ತುಪಡಿಸಿದ ಸ್ವೀಕೃತಿ ಕೇಂದ್ರಕ್ಕೆ ಟ್ಯಾಂಕರ್ ಮತ್ತು ಸಾಗಣೆ ಸೇವೆ.", "உங்கள் இடத்திலிருந்து நியமிக்கப்பட்ட பெறும் நிலையத்திற்கு டேங்கர் மற்றும் போக்குவரத்து சேவை."],
+        "Dewatering & Treatment": ["पानी निकालना और उपचार", "ನೀರಿಳಿಸುವಿಕೆ ಮತ್ತು ಸಂಸ್ಕರಣೆ", "நீர்நீக்கம் மற்றும் சிகிச்சை"],
+        "Operations Toolkit": ["संचालन टूलकिट", "ಕಾರ್ಯಾಚರಣೆ ಸಾಧನಗಳು", "செயல்பாட்டு கருவிகள்"],
+        "Sludge Lifecycle & Recovery Routes": ["स्लज जीवनचक्र और पुनर्प्राप्ति के मार्ग", "ಕೆಸರು ಜೀವನಚಕ್ರ ಮತ್ತು ಮರುಪಡೆಯುವ ಮಾರ್ಗಗಳು", "கசடு வாழ்க்கைச் சுழற்சி மற்றும் மீட்பு வழிகள்"],
+        "Classify each stream first. Treatment and reuse depend on lab results, permits, and receiving-facility acceptance.": ["पहले हर अपशिष्ट धारा का वर्गीकरण करें। उपचार और पुनः उपयोग प्रयोगशाला परिणामों, परमिट और प्राप्ति केंद्र की स्वीकृति पर निर्भर हैं।", "ಮೊದಲು ಪ್ರತಿಯೊಂದು ತ್ಯಾಜ್ಯ ಹರಿವನ್ನೂ ವರ್ಗೀಕರಿಸಿ. ಸಂಸ್ಕರಣೆ ಮತ್ತು ಮರುಬಳಕೆ ಪ್ರಯೋಗಾಲಯ ಫಲಿತಾಂಶ, ಅನುಮತಿ ಮತ್ತು ಸ್ವೀಕೃತಿ ಕೇಂದ್ರದ ಒಪ್ಪಿಗೆಯನ್ನು ಅವಲಂಬಿಸಿವೆ.", "ஒவ்வொரு கழிவு ஓட்டத்தையும் முதலில் வகைப்படுத்துங்கள். சிகிச்சை மற்றும் மறுபயன்பாடு ஆய்வக முடிவுகள், அனுமதிகள், பெறும் நிலையத்தின் ஏற்றுக்கொள்ளுதல் ஆகியவற்றைப் பொறுத்தது."],
+        "Characterize": ["विश्लेषण", "ವಿಶ್ಲೇಷಣೆ", "பண்பறிதல்"],
+        "Thicken": ["गाढ़ा करें", "ದಪ್ಪಗೊಳಿಸಿ", "தடிப்பாக்கம்"],
+        "Condition": ["कंडीशनिंग", "ಕಂಡೀಷನಿಂಗ್", "சீரமைத்தல்"],
+        "Dewater": ["पानी निकालें", "ನೀರಿಳಿಸಿ", "நீர்நீக்கம்"],
+        "Stabilize": ["स्थिरीकरण", "ಸ್ಥಿರೀಕರಣ", "நிலைப்படுத்துதல்"],
+        "Typical equipment: filter press, centrifuge, or screw press. Dewatering cuts water and haulage volume; it does not by itself remove contaminants.": ["सामान्य उपकरण: फ़िल्टर प्रेस, सेंट्रीफ़्यूज या स्क्रू प्रेस। पानी निकालने से ढुलाई की मात्रा घटती है; इससे प्रदूषक अपने-आप नहीं हटते।", "ಸಾಮಾನ್ಯ ಉಪಕರಣಗಳು: ಫಿಲ್ಟರ್ ಪ್ರೆಸ್, ಸೆಂಟ್ರಿಫ್ಯೂಜ್ ಅಥವಾ ಸ್ಕ್ರೂ ಪ್ರೆಸ್. ನೀರಿಳಿಸುವಿಕೆ ಸಾಗಣೆಯ ಪ್ರಮಾಣವನ್ನು ಕಡಿಮೆ ಮಾಡುತ್ತದೆ; ಮಾಲಿನ್ಯಕಾರಕಗಳನ್ನು ಸ್ವತಃ ತೆಗೆದುಹಾಕುವುದಿಲ್ಲ.", "பொதுவான கருவிகள்: ஃபில்டர் பிரஸ், சென்ட்ரிஃபியூஜ் அல்லது ஸ்க்ரூ பிரஸ். நீர்நீக்கம் எடுத்துச் செல்லும் அளவைக் குறைக்கும்; மாசுபடுத்திகளைத் தனியாக அகற்றாது."],
+        "Segregate waste streams at source": ["अपशिष्ट धाराओं को स्रोत पर अलग रखें", "ತ್ಯಾಜ್ಯ ಹರಿವುಗಳನ್ನು ಮೂಲದಲ್ಲೇ ಪ್ರತ್ಯೇಕಿಸಿ", "கழிவு ஓட்டங்களைத் தோற்ற இடத்திலேயே பிரிக்கவும்"],
+        "Keep oily or chemical sludge separate from biological sludge. Mixing can change the classification of the whole batch and may require hazardous-waste controls; confirm with representative testing and the competent pollution-control authority.": ["तेलीय या रासायनिक स्लज को जैविक स्लज से अलग रखें। मिलाने से पूरे बैच का वर्गीकरण बदल सकता है और खतरनाक-अपशिष्ट नियंत्रण आवश्यक हो सकते हैं; नमूना जाँच और सक्षम प्रदूषण नियंत्रण प्राधिकरण से पुष्टि करें।", "ಎಣ್ಣೆಯುಕ್ತ ಅಥವಾ ರಾಸಾಯನಿಕ ಕೆಸರನ್ನು ಜೈವಿಕ ಕೆಸರಿನಿಂದ ಪ್ರತ್ಯೇಕವಾಗಿಡಿ. ಮಿಶ್ರಣದಿಂದ ಇಡೀ ಬ್ಯಾಚ್‌ನ ವರ್ಗೀಕರಣ ಬದಲಾಗಬಹುದು ಮತ್ತು ಅಪಾಯಕಾರಿ ತ್ಯಾಜ್ಯ ನಿಯಂತ್ರಣ ಬೇಕಾಗಬಹುದು; ಪ್ರತಿನಿಧಿ ಮಾದರಿ ಪರೀಕ್ಷೆ ಮತ್ತು ಸಂಬಂಧಿತ ಮಾಲಿನ್ಯ ನಿಯಂತ್ರಣ ಪ್ರಾಧಿಕಾರದಿಂದ ದೃಢಪಡಿಸಿ.", "எண்ணெய் அல்லது வேதிப்பொருள் கசடை உயிரியல் கசட்டிலிருந்து பிரித்துவையுங்கள். கலப்பதால் முழுத் தொகுதியின் வகைப்பாடு மாறி அபாயக் கழிவு கட்டுப்பாடுகள் தேவைப்படலாம்; மாதிரி பரிசோதனை மற்றும் உரிய மாசுக் கட்டுப்பாட்டு அதிகாரியிடம் உறுதிப்படுத்துங்கள்."],
+        "Clean organic sludge": ["स्वच्छ जैविक स्लज", "ಸ್ವಚ್ಛ ಸಾವಯವ ಕೆಸರು", "சுத்தமான கரிமக் கசடு"],
+        "Food, dairy, and beverage streams may be assessed for digestion or co-composting. Agricultural use requires applicable testing, certification, and approvals.": ["खाद्य, डेयरी और पेय पदार्थों के स्लज का पाचन या सह-कम्पोस्टिंग के लिए मूल्यांकन किया जा सकता है। कृषि उपयोग के लिए लागू जाँच, प्रमाणन और अनुमोदन आवश्यक हैं।", "ಆಹಾರ, ಹಾಲು ಉತ್ಪನ್ನ ಮತ್ತು ಪಾನೀಯ ತ್ಯಾಜ್ಯವನ್ನು ಜೀರ್ಣಕ್ರಿಯೆ ಅಥವಾ ಸಹ-ಗೊಬ್ಬರಕ್ಕೆ ಮೌಲ್ಯಮಾಪನ ಮಾಡಬಹುದು. ಕೃಷಿ ಬಳಕೆಗೆ ಅನ್ವಯಿಸುವ ಪರೀಕ್ಷೆ, ಪ್ರಮಾಣೀಕರಣ ಮತ್ತು ಅನುಮೋದನೆ ಅಗತ್ಯ.", "உணவு, பால் மற்றும் பானக் கழிவுகளை செரிமானம் அல்லது இணை உரமாக்கலுக்குப் பரிசீலிக்கலாம். வேளாண் பயன்பாட்டிற்கு பொருந்தும் பரிசோதனை, சான்றிதழ் மற்றும் அனுமதி தேவை."],
+        "Non-hazardous mineral sludge": ["गैर-खतरनाक खनिज स्लज", "ಅಪಾಯಕಾರಿಯಲ್ಲದ ಖನಿಜ ಕೆಸರು", "அபாயமற்ற கனிமக் கசடு"],
+        "Alum, lime, or raw-water residues may be evaluated for brick or paver blends. Use trial mixes and verify strength and leachate criteria before acceptance.": ["फिटकरी, चूने या कच्चे पानी के अवशेषों का ईंट या पेवर मिश्रण के लिए मूल्यांकन किया जा सकता है। स्वीकृति से पहले परीक्षण मिश्रण, मजबूती और लीचेट मानदंड जाँचें।", "ಅಲಮ್, ಸುಣ್ಣ ಅಥವಾ ಕಚ್ಚಾ ನೀರಿನ ಉಳಿಕೆಗಳನ್ನು ಇಟ್ಟಿಗೆ ಅಥವಾ ಪೇವರ್ ಮಿಶ್ರಣಕ್ಕೆ ಮೌಲ್ಯಮಾಪನ ಮಾಡಬಹುದು. ಸ್ವೀಕಾರಕ್ಕೂ ಮೊದಲು ಪ್ರಯೋಗ ಮಿಶ್ರಣ, ಬಲ ಮತ್ತು ಲೀಚೇಟ್ ಮಾನದಂಡಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.", "அலம், சுண்ணாம்பு அல்லது மூலநீர் மீதிகளை செங்கல் அல்லது பேவர் கலவைக்குப் பரிசீலிக்கலாம். ஏற்கும் முன் சோதனை கலவை, வலிமை மற்றும் கசிவு அளவுகோல்களைச் சரிபார்க்கவும்."],
+        "Oily / high-calorific sludge": ["तेलीय / उच्च ऊष्मीय-मूल्य वाला स्लज", "ಎಣ್ಣೆಯುಕ್ತ / ಅಧಿಕ ಉಷ್ಣಮೌಲ್ಯದ ಕೆಸರು", "எண்ணெய் / உயர் வெப்ப மதிப்புள்ள கசடு"],
+        "Co-processing may be possible for suitable material at an approved cement kiln, subject to characterization, facility acceptance, and current authorizations.": ["उपयुक्त सामग्री का स्वीकृत सीमेंट भट्ठे में सह-प्रसंस्करण संभव हो सकता है; वर्गीकरण, सुविधा की स्वीकृति और वर्तमान अनुमतियाँ आवश्यक हैं।", "ಸೂಕ್ತ ವಸ್ತುವನ್ನು ಅನುಮೋದಿತ ಸಿಮೆಂಟ್ ಗೂಡುಗಳಲ್ಲಿ ಸಹ-ಸಂಸ್ಕರಿಸಬಹುದು; ವರ್ಗೀಕರಣ, ಘಟಕದ ಸ್ವೀಕೃತಿ ಮತ್ತು ಪ್ರಸ್ತುತ ಅನುಮತಿಗಳು ಅಗತ್ಯ.", "பொருத்தமான பொருளை அங்கீகரிக்கப்பட்ட சிமெண்ட் சூளையில் இணைச் செயலாக்கம் செய்யலாம்; வகைப்படுத்தல், நிலைய ஏற்றுக்கொள்ளுதல், தற்போதைய அனுமதிகள் அவசியம்."],
+        "Hazardous / metal-bearing sludge": ["खतरनाक / धातु-युक्त स्लज", "ಅಪಾಯಕಾರಿ / ಲೋಹ ಹೊಂದಿರುವ ಕೆಸರು", "அபாய / உலோகம் கொண்ட கசடு"],
+        "Use an authorized TSDF or a permitted recovery facility based on test results and the receiving facility’s approval.": ["जाँच परिणामों और प्राप्ति केंद्र की स्वीकृति के अनुसार अधिकृत TSDF या अनुमत पुनर्प्राप्ति सुविधा का उपयोग करें।", "ಪರೀಕ್ಷಾ ಫಲಿತಾಂಶ ಮತ್ತು ಸ್ವೀಕೃತಿ ಘಟಕದ ಅನುಮೋದನೆಯ ಆಧಾರದ ಮೇಲೆ ಅಧಿಕೃತ TSDF ಅಥವಾ ಅನುಮತಿಸಲಾದ ಮರುಪಡೆಯುವಿಕೆ ಘಟಕ ಬಳಸಿ.", "பரிசோதனை முடிவுகள் மற்றும் பெறும் நிலையத்தின் ஒப்புதலின் அடிப்படையில் அங்கீகரிக்கப்பட்ட TSDF அல்லது அனுமதிக்கப்பட்ட மீட்பு நிலையத்தைப் பயன்படுத்துங்கள்."],
+        "Compliance checklist — verify before use": ["अनुपालन सूची — उपयोग से पहले पुष्टि करें", "ಅನುಸರಣೆ ಪಟ್ಟಿ — ಬಳಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ", "இணக்கப் பட்டியல் — பயன்படுத்தும் முன் சரிபார்க்கவும்"],
+        "Maintain applicable Form-3 batch records, Form-4 returns, and Form-10 transport documentation. A 90-day storage alert is shown below as a planning reminder, not a legal determination. Form versions, copy counts, storage limits, and reuse approvals can vary by waste classification and current CPCB / State PCB requirements. Never open-dump sludge; use a permitted route.": ["लागू Form-3 बैच रिकॉर्ड, Form-4 रिटर्न और Form-10 परिवहन दस्तावेज़ रखें। नीचे 90-दिन का अलर्ट केवल योजना हेतु है, कानूनी निर्धारण नहीं। फ़ॉर्म, प्रतियों की संख्या, भंडारण सीमा और पुनः उपयोग अनुमोदन अपशिष्ट वर्गीकरण तथा वर्तमान CPCB / राज्य PCB नियमों के अनुसार बदल सकते हैं। स्लज को खुले में न डालें; अनुमत मार्ग अपनाएँ।", "ಅನ್ವಯಿಸುವ Form-3 ಬ್ಯಾಚ್ ದಾಖಲೆ, Form-4 ವರದಿ ಮತ್ತು Form-10 ಸಾಗಣೆ ದಾಖಲೆಗಳನ್ನು ನಿರ್ವಹಿಸಿ. ಕೆಳಗಿನ 90 ದಿನಗಳ ಎಚ್ಚರಿಕೆ ಯೋಜನೆಗಾಗಿ ಮಾತ್ರ; ಇದು ಕಾನೂನು ನಿರ್ಧಾರವಲ್ಲ. ಫಾರ್ಮ್ ಆವೃತ್ತಿ, ಪ್ರತಿಗಳ ಸಂಖ್ಯೆ, ಸಂಗ್ರಹ ಮಿತಿ ಮತ್ತು ಮರುಬಳಕೆ ಅನುಮೋದನೆಗಳು ತ್ಯಾಜ್ಯ ವರ್ಗೀಕರಣ ಹಾಗೂ ಪ್ರಸ್ತುತ CPCB / ರಾಜ್ಯ PCB ನಿಯಮಗಳಂತೆ ಬದಲಾಗಬಹುದು. ಕೆಸರನ್ನು ತೆರೆದ ಸ್ಥಳದಲ್ಲಿ ಸುರಿಯಬೇಡಿ; ಅನುಮತಿಸಲಾದ ಮಾರ್ಗ ಬಳಸಿ.", "பொருந்தும் Form-3 தொகுதி பதிவுகள், Form-4 அறிக்கைகள் மற்றும் Form-10 போக்குவரத்து ஆவணங்களை பராமரிக்கவும். கீழே உள்ள 90 நாள் எச்சரிக்கை திட்டமிடலுக்கானது; சட்ட முடிவு அல்ல. படிவம், பிரதிகள் எண்ணிக்கை, சேமிப்பு வரம்பு, மறுபயன்பாட்டு அனுமதி ஆகியவை கழிவு வகை மற்றும் தற்போதைய CPCB / மாநில PCB விதிகளைப் பொறுத்து மாறலாம். கசடை திறந்த வெளியில் கொட்டாதீர்கள்; அனுமதிக்கப்பட்ட வழியைப் பயன்படுத்துங்கள்."],
+        "Form-3 Style Batch Log": ["Form-3 शैली बैच लॉग", "Form-3 ಮಾದರಿ ಬ್ಯಾಚ್ ದಾಖಲೆ", "Form-3 மாதிரி தொகுதி பதிவு"],
+        "Demo data stays in this browser only.": ["डेमो डेटा केवल इसी ब्राउज़र में रहेगा।", "ಡೆಮೊ ಡೇಟಾ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತದೆ.", "மாதிரி தரவு இந்த உலாவியில் மட்டுமே இருக்கும்."],
+        "Local demo": ["स्थानीय डेमो", "ಸ್ಥಳೀಯ ಡೆಮೊ", "உள்ளக மாதிரி"],
+        "Batch ID": ["बैच ID", "ಬ್ಯಾಚ್ ID", "தொகுதி ID"],
+        "Sludge stream": ["स्लज धारा", "ಕೆಸರು ಹರಿವು", "கசடு ஓட்டம்"],
+        "Organic / biological": ["जैविक / बायोलॉजिकल", "ಸಾವಯವ / ಜೈವಿಕ", "கரிம / உயிரியல்"],
+        "Non-hazardous mineral": ["गैर-खतरनाक खनिज", "ಅಪಾಯಕಾರಿಯಲ್ಲದ ಖನಿಜ", "அபாயமற்ற கனிமம்"],
+        "Oily / high-calorific": ["तेलीय / उच्च ऊष्मीय-मूल्य", "ಎಣ್ಣೆಯುಕ್ತ / ಅಧಿಕ ಉಷ್ಣಮೌಲ್ಯ", "எண்ணெய் / உயர் வெப்ப மதிப்பு"],
+        "Hazardous / metal-bearing": ["खतरनाक / धातु-युक्त", "ಅಪಾಯಕಾರಿ / ಲೋಹ ಹೊಂದಿರುವ", "அபாய / உலோகம் கொண்ட"],
+        "Storage start date": ["भंडारण शुरू होने की तारीख", "ಸಂಗ್ರಹ ಆರಂಭದ ದಿನಾಂಕ", "சேமிப்பு தொடங்கிய தேதி"],
+        "Wet mass (tonnes)": ["गीला भार (टन)", "ಒದ್ದೆ ತೂಕ (ಟನ್)", "ஈர எடை (டன்)"],
+        "e.g. MUK-001": ["उदा. MUK-001", "ಉದಾ. MUK-001", "எ.கா. MUK-001"],
+        "Add batch to local log": ["स्थानीय लॉग में बैच जोड़ें", "ಸ್ಥಳೀಯ ದಾಖಲೆಗೆ ಬ್ಯಾಚ್ ಸೇರಿಸಿ", "உள்ளக பதிவில் தொகுதியைச் சேர்க்கவும்"],
+        "Batch / stream": ["बैच / धारा", "ಬ್ಯಾಚ್ / ಹರಿವು", "தொகுதி / ஓட்டம்"],
+        "Stored": ["भंडारित", "ಸಂಗ್ರಹಿಸಲಾಗಿದೆ", "சேமிக்கப்பட்டது"],
+        "Reminder": ["अनुस्मारक", "ಜ್ಞಾಪನೆ", "நினைவூட்டல்"],
+        "Action": ["कार्रवाई", "ಕ್ರಿಯೆ", "செயல்"],
+        "The 90-day threshold is a demo alert only; verify the limit for your waste category and approvals.": ["90-दिन की सीमा केवल डेमो अलर्ट है; अपने अपशिष्ट वर्ग और अनुमोदनों के लिए लागू सीमा जाँचें।", "90 ದಿನಗಳ ಮಿತಿ ಡೆಮೊ ಎಚ್ಚರಿಕೆ ಮಾತ್ರ; ನಿಮ್ಮ ತ್ಯಾಜ್ಯ ವರ್ಗ ಮತ್ತು ಅನುಮೋದನೆಗಳಿಗೆ ಅನ್ವಯಿಸುವ ಮಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.", "90 நாள் வரம்பு மாதிரி எச்சரிக்கை மட்டுமே; உங்கள் கழிவு வகை மற்றும் அனுமதிகளுக்கான வரம்பை உறுதிப்படுத்துங்கள்."],
+        "Dewatering Cost-Savings Estimate": ["पानी निकालने से लागत बचत का अनुमान", "ನೀರಿಳಿಸುವಿಕೆಯಿಂದ ವೆಚ್ಚ ಉಳಿತಾಯ ಅಂದಾಜು", "நீர்நீக்கச் செலவு சேமிப்பு மதிப்பீடு"],
+        "Illustrative haulage estimate; excludes treatment and equipment costs.": ["उदाहरणात्मक ढुलाई अनुमान; उपचार और उपकरण लागत शामिल नहीं।", "ಸಾಗಣೆ ವೆಚ್ಚದ ಮಾದರಿ ಅಂದಾಜು; ಸಂಸ್ಕರಣೆ ಮತ್ತು ಉಪಕರಣ ವೆಚ್ಚ ಸೇರಿಲ್ಲ.", "எடுத்துச் செல்லும் செலவுக்கான மாதிரி மதிப்பீடு; சிகிச்சை மற்றும் கருவிச் செலவுகள் சேர்க்கப்படவில்லை."],
+        "Current dry solids (%)": ["वर्तमान शुष्क ठोस (%)", "ಪ್ರಸ್ತುತ ಒಣ ಘನಾಂಶ (%)", "தற்போதைய உலர் திடப்பொருள் (%)"],
+        "Target dry solids (%)": ["लक्षित शुष्क ठोस (%)", "ಗುರಿ ಒಣ ಘನಾಂಶ (%)", "இலக்கு உலர் திடப்பொருள் (%)"],
+        "Haulage rate (₹ / tonne)": ["ढुलाई दर (₹ / टन)", "ಸಾಗಣೆ ದರ (₹ / ಟನ್)", "போக்குவரத்து கட்டணம் (₹ / டன்)"],
+        "Calculate estimate": ["अनुमान गणना करें", "ಅಂದಾಜು ಲೆಕ್ಕಿಸಿ", "மதிப்பீட்டைக் கணக்கிடுங்கள்"],
+        "Before dewatering": ["पानी निकालने से पहले", "ನೀರಿಳಿಸುವ ಮೊದಲು", "நீர்நீக்கத்திற்கு முன்"],
+        "After dewatering": ["पानी निकालने के बाद", "ನೀರಿಳಿಸಿದ ನಂತರ", "நீர்நீக்கத்திற்குப் பின்"],
+        "Estimated haulage reduction:": ["अनुमानित ढुलाई बचत:", "ಅಂದಾಜು ಸಾಗಣೆ ಉಳಿತಾಯ:", "மதிப்பிடப்பட்ட போக்குவரத்து சேமிப்பு:"],
+        "Estimated post-dewatering mass:": ["पानी निकालने के बाद अनुमानित भार:", "ನೀರಿಳಿಸಿದ ನಂತರದ ಅಂದಾಜು ತೂಕ:", "நீர்நீக்கத்திற்குப் பிந்தைய மதிப்பிடப்பட்ட எடை:"],
+        "tonnes.": ["टन।", "ಟನ್.", "டன்."],
+        "Estimate assumes dry-solids mass is conserved. Actual results depend on testing and equipment.": ["अनुमान में शुष्क ठोस का भार स्थिर माना गया है। वास्तविक परिणाम जाँच और उपकरण पर निर्भर हैं।", "ಒಣ ಘನಾಂಶದ ತೂಕ ಬದಲಾಗುವುದಿಲ್ಲವೆಂದು ಅಂದಾಜಿಸಲಾಗಿದೆ. ನೈಜ ಫಲಿತಾಂಶ ಪರೀಕ್ಷೆ ಮತ್ತು ಉಪಕರಣವನ್ನು ಅವಲಂಬಿಸುತ್ತದೆ.", "உலர் திடப்பொருள் எடை மாறாது என மதிப்பீடு கருதுகிறது. உண்மையான முடிவுகள் பரிசோதனை மற்றும் கருவியைப் பொறுத்தவை."],
+        "Form-10 Transport Manifest Preview": ["Form-10 परिवहन मैनिफेस्ट पूर्वावलोकन", "Form-10 ಸಾಗಣೆ ಮ್ಯಾನಿಫೆಸ್ಟ್ ಪೂರ್ವವೀಕ್ಷಣೆ", "Form-10 போக்குவரத்து அறிக்கை முன்னோட்டம்"],
+        "Draft preview only — not an official statutory form.": ["केवल प्रारूप पूर्वावलोकन — यह आधिकारिक वैधानिक फ़ॉर्म नहीं है।", "ಕರಡು ಪೂರ್ವವೀಕ್ಷಣೆ ಮಾತ್ರ — ಇದು ಅಧಿಕೃತ ಶಾಸನಬದ್ಧ ಫಾರ್ಮ್ ಅಲ್ಲ.", "வரைவு முன்னோட்டம் மட்டுமே — இது அதிகாரப்பூர்வ சட்டப் படிவம் அல்ல."],
+        "Generator / site": ["उत्पादक / स्थल", "ಉತ್ಪಾದಕ / ಸ್ಥಳ", "உருவாக்குநர் / இடம்"],
+        "Transporter": ["परिवहनकर्ता", "ಸಾಗಣೆದಾರ", "போக்குவரத்தாளர்"],
+        "Receiving facility": ["प्राप्ति सुविधा", "ಸ್ವೀಕೃತಿ ಘಟಕ", "பெறும் நிலையம்"],
+        "Waste stream / category": ["अपशिष्ट धारा / श्रेणी", "ತ್ಯಾಜ್ಯ ಹರಿವು / ವರ್ಗ", "கழிவு ஓட்டம் / வகை"],
+        "Quantity (tonnes)": ["मात्रा (टन)", "ಪ್ರಮಾಣ (ಟನ್)", "அளவு (டன்)"],
+        "Manifest / batch reference": ["मैनिफेस्ट / बैच संदर्भ", "ಮ್ಯಾನಿಫೆಸ್ಟ್ / ಬ್ಯಾಚ್ ಉಲ್ಲೇಖ", "அறிக்கை / தொகுதி குறிப்பு"],
+        "Build preview": ["पूर्वावलोकन बनाएँ", "ಪೂರ್ವವೀಕ್ಷಣೆ ರಚಿಸಿ", "முன்னோட்டத்தை உருவாக்குங்கள்"],
+        "Print manifest preview": ["मैनिफेस्ट पूर्वावलोकन प्रिंट करें", "ಮ್ಯಾನಿಫೆಸ್ಟ್ ಪೂರ್ವವೀಕ್ಷಣೆ ಮುದ್ರಿಸಿ", "அறிக்கை முன்னோட்டத்தை அச்சிடுங்கள்"],
+        "Waste Transport Manifest — Draft Preview": ["अपशिष्ट परिवहन मैनिफेस्ट — प्रारूप पूर्वावलोकन", "ತ್ಯಾಜ್ಯ ಸಾಗಣೆ ಮ್ಯಾನಿಫೆಸ್ಟ್ — ಕರಡು ಪೂರ್ವವೀಕ್ಷಣೆ", "கழிவு போக்குவரத்து அறிக்கை — வரைவு முன்னோட்டம்"],
+        "For planning only. Verify current Form-10 format, fields, copy count, and approvals with the applicable State Pollution Control Board.": ["केवल योजना हेतु। लागू राज्य प्रदूषण नियंत्रण बोर्ड से वर्तमान Form-10 प्रारूप, फ़ील्ड, प्रतियों की संख्या और अनुमोदन की पुष्टि करें।", "ಯೋಜನೆಗಾಗಿ ಮಾತ್ರ. ಅನ್ವಯಿಸುವ ರಾಜ್ಯ ಮಾಲಿನ್ಯ ನಿಯಂತ್ರಣ ಮಂಡಳಿಯಿಂದ ಪ್ರಸ್ತುತ Form-10 ಮಾದರಿ, ವಿವರಗಳು, ಪ್ರತಿಗಳ ಸಂಖ್ಯೆ ಮತ್ತು ಅನುಮೋದನೆಗಳನ್ನು ದೃಢಪಡಿಸಿ.", "திட்டமிடலுக்காக மட்டுமே. பொருந்தும் மாநில மாசுக் கட்டுப்பாட்டு வாரியத்திடம் தற்போதைய Form-10 வடிவம், புலங்கள், பிரதிகள் எண்ணிக்கை மற்றும் அனுமதிகளை உறுதிப்படுத்துங்கள்."],
+        "Generator:": ["உत्पादक:", "ಉತ್ಪಾದಕ:", "உருவாக்குநர்:"],
+        "Reference:": ["संदर्भ:", "ಉಲ್ಲೇಖ:", "குறிப்பு:"],
+        "Unable to save the local batch log. Check browser storage and try again.": ["स्थानीय बैच लॉग सहेजा नहीं जा सका। ब्राउज़र स्टोरेज जाँचकर पुनः प्रयास करें।", "ಸ್ಥಳೀಯ ಬ್ಯಾಚ್ ದಾಖಲೆಯನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ. ಬ್ರೌಸರ್ ಸಂಗ್ರಹಣೆಯನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.", "உள்ளக தொகுதி பதிவைச் சேமிக்க முடியவில்லை. உலாவி சேமிப்பகத்தைச் சரிபார்த்து மீண்டும் முயலுங்கள்."],
+        "Unable to read the local batch log. Clear invalid browser data before adding more batches.": ["स्थानीय बैच लॉग पढ़ा नहीं जा सका। नए बैच जोड़ने से पहले अमान्य ब्राउज़र डेटा साफ़ करें।", "ಸ್ಥಳೀಯ ಬ್ಯಾಚ್ ದಾಖಲೆಯನ್ನು ಓದಲಾಗಲಿಲ್ಲ. ಹೊಸ ಬ್ಯಾಚ್ ಸೇರಿಸುವ ಮೊದಲು ಅಮಾನ್ಯ ಬ್ರೌಸರ್ ಡೇಟಾವನ್ನು ತೆರವುಗೊಳಿಸಿ.", "உள்ளக தொகுதி பதிவைப் படிக்க முடியவில்லை. புதிய தொகுதிகளைச் சேர்ப்பதற்கு முன் தவறான உலாவி தரவை நீக்குங்கள்."],
+        "This Batch ID already exists.": ["यह बैच ID पहले से मौजूद है।", "ಈ ಬ್ಯಾಚ್ ID ಈಗಾಗಲೇ ಇದೆ.", "இந்த தொகுதி ID ஏற்கனவே உள்ளது."],
+        "Batch added to local log.": ["बैच स्थानीय लॉग में जोड़ा गया।", "ಬ್ಯಾಚ್ ಅನ್ನು ಸ್ಥಳೀಯ ದಾಖಲೆಗೆ ಸೇರಿಸಲಾಗಿದೆ.", "தொகுதி உள்ளக பதிவில் சேர்க்கப்பட்டது."],
+        "Batch removed.": ["बैच हटाया गया।", "ಬ್ಯಾಚ್ ತೆಗೆದುಹಾಕಲಾಗಿದೆ.", "தொகுதி நீக்கப்பட்டது."],
+        "Storage date cannot be in the future.": ["भंडारण की तारीख भविष्य की नहीं हो सकती।", "ಸಂಗ್ರಹ ದಿನಾಂಕ ಭವಿಷ್ಯದ ದಿನಾಂಕವಾಗಿರಬಾರದು.", "சேமிப்பு தேதி எதிர்காலத்தில் இருக்கக்கூடாது."],
+        "Enter a batch ID, date, and positive wet mass.": ["बैच ID, तारीख और सकारात्मक गीला भार दर्ज करें।", "ಬ್ಯಾಚ್ ID, ದಿನಾಂಕ ಮತ್ತು ಧನಾತ್ಮಕ ಒದ್ದೆ ತೂಕ ನಮೂದಿಸಿ.", "தொகுதி ID, தேதி மற்றும் நேர்மறை ஈர எடையை உள்ளிடுங்கள்."],
+        "Target solids must be higher than current solids.": ["लक्षित ठोस प्रतिशत वर्तमान से अधिक होना चाहिए।", "ಗುರಿ ಘನಾಂಶವು ಪ್ರಸ್ತುತ ಘನಾಂಶಕ್ಕಿಂತ ಹೆಚ್ಚಿರಬೇಕು.", "இலக்கு திடப்பொருள் தற்போதைய அளவைவிட அதிகமாக இருக்க வேண்டும்."],
+        "Enter valid values for the estimate.": ["अनुमान के लिए मान्य मान दर्ज करें।", "ಅಂದಾಜಿಗೆ ಮಾನ್ಯ ಮೌಲ್ಯಗಳನ್ನು ನಮೂದಿಸಿ.", "மதிப்பீட்டிற்கு சரியான மதிப்புகளை உள்ளிடுங்கள்."],
+        "Build the preview before printing.": ["प्रिंट करने से पहले पूर्वावलोकन बनाएँ।", "ಮುದ್ರಿಸುವ ಮೊದಲು ಪೂರ್ವವೀಕ್ಷಣೆ ರಚಿಸಿ.", "அச்சிடுவதற்கு முன் முன்னோட்டத்தை உருவாக்குங்கள்."],
+        "No batches logged yet.": ["अभी कोई बैच दर्ज नहीं है।", "ಇನ್ನೂ ಯಾವುದೇ ಬ್ಯಾಚ್ ದಾಖಲಾಗಿಲ್ಲ.", "இதுவரை எந்த தொகுதியும் பதிவு செய்யப்படவில்லை."],
+        "days left": ["दिन शेष", "ದಿನಗಳು ಉಳಿದಿವೆ", "நாட்கள் மீதம்"],
+        "Due soon": ["जल्द देय", "ಶೀಘ್ರದಲ್ಲೇ ಅವಧಿ", "விரைவில் காலாவதி"],
+        "Review now": ["अभी समीक्षा करें", "ಈಗ ಪರಿಶೀಲಿಸಿ", "இப்போது சரிபார்க்கவும்"],
+        "Remove": ["हटाएँ", "ತೆಗೆದುಹಾಕಿ", "நீக்கு"],
+        "Complete the manifest fields before printing.": ["प्रिंट से पहले मैनिफेस्ट के सभी फ़ील्ड भरें।", "ಮುದ್ರಿಸುವ ಮೊದಲು ಮ್ಯಾನಿಫೆಸ್ಟ್‌ನ ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ.", "அச்சிடுவதற்கு முன் அறிக்கையின் அனைத்து புலங்களையும் நிரப்புங்கள்."],
+        "Practical Methods": ["व्यावहारिक तरीके", "ಪ್ರಾಯೋಗಿಕ ವಿಧಾನಗಳು", "நடைமுறை முறைகள்"],
+        "Organic Sludge: Reduce, Recover, Reuse": ["जैविक स्लज: घटाएँ, संसाधित करें, पुनः उपयोग करें", "ಸಾವಯವ ಕೆಸರು: ಕಡಿಮೆ ಮಾಡಿ, ಸಂಪನ್ಮೂಲ ಮರುಪಡೆಯಿರಿ, ಮರುಬಳಸಿ", "கரிமக் கசடு: குறைத்து, மீட்டெடுத்து, மறுபயன்படுத்துங்கள்"],
+        "Choose a method based on sludge testing and process needs. These options can reduce excess solids or the volume sent for transport.": ["स्लज की जाँच और प्रक्रिया की ज़रूरतों के आधार पर तरीका चुनें। इससे अतिरिक्त ठोस पदार्थ या परिवहन के लिए भेजी जाने वाली मात्रा कम हो सकती है।", "ಕೆಸರಿನ ಪರೀಕ್ಷೆ ಮತ್ತು ಪ್ರಕ್ರಿಯೆಯ ಅಗತ್ಯಕ್ಕೆ ತಕ್ಕ ವಿಧಾನ ಆಯ್ಕೆಮಾಡಿ. ಇದರಿಂದ ಹೆಚ್ಚುವರಿ ಘನಾಂಶ ಅಥವಾ ಸಾಗಿಸಬೇಕಾದ ಪ್ರಮಾಣ ಕಡಿಮೆಯಾಗಬಹುದು.", "கசடு பரிசோதனை மற்றும் செயல்முறை தேவைகளின் அடிப்படையில் முறையைத் தேர்ந்தெடுங்கள். இதனால் அதிகப்படியான திடப்பொருள் அல்லது எடுத்துச் செல்ல வேண்டிய அளவு குறையலாம்."],
+        "Optimize the Treatment Process": ["उपचार प्रक्रिया बेहतर करें", "ಸಂಸ್ಕರಣಾ ಪ್ರಕ್ರಿಯೆಯನ್ನು ಉತ್ತಮಗೊಳಿಸಿ", "சிகிச்சை செயல்முறையை மேம்படுத்துங்கள்"],
+        "Tune biological loading, aeration, and sludge wasting with routine effluent checks. This can limit excess biomass without harming treatment quality.": ["नियमित बहिःस्राव जाँच के साथ जैविक भार, वातन और अतिरिक्त स्लज निकासी को समायोजित करें। इससे उपचार की गुणवत्ता बनाए रखते हुए अतिरिक्त जैव-द्रव्य घट सकता है।", "ನಿಯಮಿತ ಹೊರಸ್ರಾವ ಪರೀಕ್ಷೆಯೊಂದಿಗೆ ಜೈವಿಕ ಭಾರ, ಗಾಳಿಯ ಪೂರೈಕೆ ಮತ್ತು ಹೆಚ್ಚುವರಿ ಕೆಸರು ತೆಗೆಯುವಿಕೆಯನ್ನು ಹೊಂದಿಸಿ. ಸಂಸ್ಕರಣೆಯ ಗುಣಮಟ್ಟಕ್ಕೆ ಧಕ್ಕೆಯಾಗದೆ ಹೆಚ್ಚುವರಿ ಜೈವಿಕ ದ್ರವ್ಯ ಕಡಿಮೆಯಾಗಬಹುದು.", "வெளியேறும் நீரைத் தொடர்ந்து பரிசோதித்து உயிரியல் சுமை, காற்றூட்டல் மற்றும் அதிகப்படியான கசடு வெளியேற்றத்தைச் சரிசெய்யுங்கள். சிகிச்சைத் தரத்தைப் பாதிக்காமல் கூடுதல் உயிர்த்திணிவைக் குறைக்கலாம்."],
+        "Anaerobic Digestion": ["अवायवीय पाचन", "ಆಮ್ಲಜನಕರಹಿತ ಜೀರ್ಣಕ್ರಿಯೆ", "காற்றில்லா செரிமானம்"],
+        "For suitable organic sludge, digestion can reduce biodegradable solids and recover biogas. The remaining digestate still needs safe treatment.": ["उपयुक्त जैविक स्लज का पाचन जैव-अपघटनीय ठोस पदार्थ घटा सकता है और बायोगैस प्राप्त कर सकता है। बचे हुए पदार्थ का सुरक्षित उपचार फिर भी ज़रूरी है।", "ಸೂಕ್ತ ಸಾವಯವ ಕೆಸರಿನ ಜೀರ್ಣಕ್ರಿಯೆಯಿಂದ ಜೈವಿಕವಾಗಿ ವಿಘಟಿಸಬಹುದಾದ ಘನಾಂಶ ಕಡಿಮೆಯಾಗಿ ಜೈವಿಕ ಅನಿಲ ದೊರೆಯಬಹುದು. ಉಳಿದ ಜೀರ್ಣಿತ ಪದಾರ್ಥಕ್ಕೂ ಸುರಕ್ಷಿತ ಸಂಸ್ಕರಣೆ ಅಗತ್ಯ.", "பொருத்தமான கரிமக் கசடை செரிப்பதால் மக்கும் திடப்பொருட்கள் குறைந்து உயிரிவாயுவைப் பெறலாம். மீதமுள்ள செரிமானப் பொருளுக்கும் பாதுகாப்பான சிகிச்சை தேவை."],
+        "Dewater Before Hauling": ["ढुलाई से पहले पानी निकालें", "ಸಾಗಣೆಗೆ ಮೊದಲು ನೀರிழக்கச் ಮಾಡಿ", "எடுத்துச் செல்வதற்கு முன் நீர்நீக்கம் செய்யுங்கள்"],
+        "Thickening and suitable mechanical dewatering remove water to reduce transport volume; they do not remove contaminants or dry solids.": ["गाढ़ा करने और उपयुक्त यांत्रिक निर्जलीकरण से पानी और परिवहन मात्रा कम होती है; प्रदूषक या सूखे ठोस पदार्थ नहीं हटते।", "ದಪ್ಪಗೊಳಿಸುವಿಕೆ ಮತ್ತು ಸೂಕ್ತ ಯಾಂತ್ರಿಕ ನೀರಿಳಿಸುವಿಕೆ ನೀರನ್ನು ತೆಗೆದು ಸಾಗಣೆಯ ಪ್ರಮಾಣವನ್ನು ಕಡಿಮೆ ಮಾಡುತ್ತದೆ; ಮಾಲಿನ್ಯಕಾರಕಗಳು ಅಥವಾ ಒಣ ಘನಾಂಶವನ್ನು ತೆಗೆದುಹಾಕುವುದಿಲ್ಲ.", "தடிப்பாக்கம் மற்றும் பொருத்தமான இயந்திர நீர்நீக்கம் நீரை அகற்றி எடுத்துச் செல்லும் அளவைக் குறைக்கும்; மாசுபடுத்திகளையோ உலர் திடப்பொருட்களையோ அகற்றாது."],
+        "Compost Suitable Organics": ["उपयुक्त जैविक स्लज से कम्पोस्ट बनाएँ", "ಸೂಕ್ತ ಸಾವಯವ ಕೆಸರಿನಿಂದ ಗೊಬ್ಬರ ತಯಾರಿಸಿ", "பொருத்தமான கரிமக் கசட்டை உரமாக்குங்கள்"],
+        "Blend tested, non-hazardous organic sludge with bulking material; manage moisture, temperature, and curing. Use only where local standards allow.": ["जाँचे गए, गैर-खतरनाक जैविक स्लज को सूखी संरचनात्मक सामग्री के साथ मिलाएँ; नमी, तापमान और परिपक्वता नियंत्रित करें। स्थानीय मानक अनुमति दें तभी उपयोग करें।", "ಪರೀಕ್ಷಿಸಿದ, ಅಪಾಯಕಾರಿಯಲ್ಲದ ಸಾವಯವ ಕೆಸರನ್ನು ಉಬ್ಬಿಸುವ ವಸ್ತುವಿನೊಂದಿಗೆ ಬೆರೆಸಿ; ತೇವಾಂಶ, ತಾಪಮಾನ ಮತ್ತು ಪಕ್ವತೆಯನ್ನು ನಿಯಂತ್ರಿಸಿ. ಸ್ಥಳೀಯ ಮಾನದಂಡಗಳು ಅನುಮತಿಸಿದಲ್ಲಿ ಮಾತ್ರ ಬಳಸಿ.", "பரிசோதிக்கப்பட்ட, ஆபத்தில்லாத கரிமக் கசட்டை கட்டமைப்பு பொருளுடன் கலந்து ஈரப்பதம், வெப்பநிலை மற்றும் முதிர்வை கண்காணியுங்கள். உள்ளூர் விதிகள் அனுமதித்தால் மட்டுமே பயன்படுத்துங்கள்."],
+        "Test and characterize each sludge stream before treatment. Never apply untreated sludge to land; follow permits and local disposal rules.": ["उपचार से पहले हर स्लज प्रकार की जाँच और पहचान करें। अनुपचारित स्लज भूमि पर न डालें; परमिट और स्थानीय निपटान नियमों का पालन करें।", "ಸಂಸ್ಕರಣೆಗೆ ಮೊದಲು ಪ್ರತಿಯೊಂದು ಕೆಸರು ಹರಿವನ್ನೂ ಪರೀಕ್ಷಿಸಿ ಮತ್ತು ವರ್ಗೀಕರಿಸಿ. ಸಂಸ್ಕರಿಸದ ಕೆಸರನ್ನು ಭೂಮಿಗೆ ಹಾಕಬೇಡಿ; ಪರವಾನಗಿ ಮತ್ತು ಸ್ಥಳೀಯ ವಿಲೇವಾರಿ ನಿಯಮಗಳನ್ನು ಪಾಲಿಸಿ.", "சிகிச்சைக்கு முன் ஒவ்வொரு கசடு வகையையும் பரிசோதித்து வகைப்படுத்துங்கள். சிகிச்சையளிக்காத கசட்டை நிலத்தில் இடாதீர்கள்; அனுமதிகளையும் உள்ளூர் அகற்ற விதிகளையும் பின்பற்றுங்கள்."],
+        "Support for sludge dewatering, processing, and responsible downstream handling.": ["स्लज से पानी निकालने, प्रसंस्करण और आगे के जिम्मेदार प्रबंधन में सहायता।", "ಕೆಸರಿನ ನೀರಿಳಿಸುವಿಕೆ, ಸಂಸ್ಕರಣೆ ಮತ್ತು ಮುಂದಿನ ಜವಾಬ್ದಾರಿಯುತ ನಿರ್ವಹಣೆಗೆ ಸಹಾಯ.", "கசட்டிலிருந்து நீரை நீக்குதல், செயலாக்கம் மற்றும் தொடர்ந்து பொறுப்புடன் கையாளுதல்."],
+        "Waste Records & Compliance": ["अपशिष्ट रिकॉर्ड और अनुपालन", "ತ್ಯಾಜ್ಯ ದಾಖಲೆಗಳು ಮತ್ತು ಅನುಸರಣೆ", "கழிவு பதிவுகள் மற்றும் இணக்கம்"],
+        "Request service records and collection documentation for your site and waste stream.": ["अपने स्थल और अपशिष्ट प्रकार के लिए सेवा रिकॉर्ड और संग्रह दस्तावेज़ माँगें।", "ನಿಮ್ಮ ಸ್ಥಳ ಮತ್ತು ತ್ಯಾಜ್ಯ ಪ್ರಕಾರಕ್ಕೆ ಸೇವಾ ದಾಖಲೆಗಳು ಮತ್ತು ಸಂಗ್ರಹ ದಾಖಲೆಗಳನ್ನು ವಿನಂತಿಸಿ.", "உங்கள் இடம் மற்றும் கழிவு வகைக்கான சேவை மற்றும் சேகரிப்பு ஆவணங்களைக் கோருங்கள்."],
+        "Request Collection": ["संग्रह का अनुरोध करें", "ಸಂಗ್ರಹಕ್ಕಾಗಿ ವಿನಂತಿಸಿ", "சேகரிப்பைக் கோருங்கள்"],
+        "Book Pickup": ["पिकअप बुक करें", "ಪಿಕಪ್ ಕಾಯ್ದಿರಿಸಿ", "சேகரிப்பை முன்பதிவு செய்யுங்கள்"],
+        "Request Service": ["सेवा का अनुरोध करें", "ಸೇವೆಯನ್ನು ವಿನಂತಿಸಿ", "சேவையைக் கோருங்கள்"],
+        "Arrange Transport": ["परिवहन व्यवस्थित करें", "ಸಾಗಣೆಯನ್ನು ಏರ್ಪಡಿಸಿ", "போக்குவரத்தை ஏற்பாடு செய்யுங்கள்"],
+        "Request Records": ["रिकॉर्ड माँगें", "ದಾಖಲೆಗಳನ್ನು ವಿನಂತಿಸಿ", "பதிவுகளைக் கோருங்கள்"],
+        "No matching sludge services found.": ["मेल खाती स्लज सेवा नहीं मिली।", "ಹೊಂದುವ ಕೆಸರು ಸೇವೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.", "பொருந்தும் கசடு சேவைகள் எதுவும் இல்லை."],
+        "Reset Search": ["खोज रीसेट करें", "ಹುಡುಕಾಟವನ್ನು ಮರುಹೊಂದಿಸಿ", "தேடலை மீட்டமைக்கவும்"],
+        "Track a Collection": ["संग्रह की स्थिति देखें", "ಸಂಗ್ರಹದ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ", "சேகரிப்பைக் கண்காணிக்கவும்"],
+        "Enter your service reference to view the latest collection update.": ["नवीनतम संग्रह अपडेट देखने के लिए अपना सेवा संदर्भ दर्ज करें।", "ಇತ್ತೀಚಿನ ಸಂಗ್ರಹದ ನವೀಕರಣವನ್ನು ನೋಡಲು ನಿಮ್ಮ ಸೇವಾ ಉಲ್ಲೇಖವನ್ನು ನಮೂದಿಸಿ.", "சமீபத்திய சேகரிப்பு புதுப்பிப்பைக் காண உங்கள் சேவை எண்ணை உள்ளிடுங்கள்."],
+        "Service Reference": ["सेवा संदर्भ", "ಸೇವಾ ಉಲ್ಲೇಖ", "சேவை குறிப்பு எண்"],
+        "e.g., WST202600123": ["उदा., WST202600123", "ಉದಾ., WST202600123", "எ.கா., WST202600123"],
+        "Check Status": ["स्थिति जाँचें", "ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ", "நிலையைச் சரிபார்க்கவும்"],
+        "Schedule Confirmed": ["समय तय", "ಸಮಯ ನಿಗದಿಯಾಗಿದೆ", "அட்டவணை உறுதி செய்யப்பட்டது"],
+        "Service: Septic Tank Sludge Collection": ["सेवा: सेप्टिक टैंक स्लज संग्रह", "ಸೇವೆ: ಸೆಪ್ಟಿಕ್ ಟ್ಯಾಂಕ್ ಕೆಸರು ಸಂಗ್ರಹ", "சேவை: செப்டிக் தொட்டி கசடு சேகரிப்பு"],
+        "Request Received": ["अनुरोध प्राप्त", "ವಿನಂತಿ ಸ್ವೀಕರಿಸಲಾಗಿದೆ", "கோரிக்கை பெறப்பட்டது"],
+        "Collection": ["संग्रह", "ಸಂಗ್ರಹ", "சேகரிப்பு"],
+        "Demo preview only. Live collection updates require portal integration.": ["केवल डेमो पूर्वावलोकन। लाइव संग्रह अपडेट के लिए पोर्टल एकीकरण आवश्यक है।", "ಇದು ಡೆಮೋ ಪೂರ್ವವೀಕ್ಷಣೆ ಮಾತ್ರ. ನೈಜ ಸಂಗ್ರಹ ನವೀಕರಣಗಳಿಗೆ ಪೋರ್ಟಲ್ ಸಂಪರ್ಕ ಅಗತ್ಯ.", "இது மாதிரி முன்னோட்டம் மட்டுமே. நேரடி சேகரிப்பு புதுப்பிப்புகளுக்கு தள ஒருங்கிணைப்பு தேவை."],
+        "Service Notices": ["सेवा सूचनाएँ", "ಸೇವಾ ಸೂಚನೆಗಳು", "சேவை அறிவிப்புகள்"],
+        "Service Guidance": ["सेवा मार्गदर्शन", "ಸೇವಾ ಮಾರ್ಗದರ್ಶನ", "சேவை வழிகாட்டுதல்"],
+        "Service Update": ["सेवा अपडेट", "ಸೇವಾ ನವೀಕರಣ", "சேவை புதுப்பிப்பு"],
+        "Share tank access details when requesting a scheduled pickup": ["निर्धारित पिकअप का अनुरोध करते समय टैंक तक पहुँच का विवरण दें", "ನಿಗದಿತ ಪಿಕಪ್‌ಗಾಗಿ ವಿನಂತಿಸುವಾಗ ಟ್ಯಾಂಕ್ ಪ್ರವೇಶದ ವಿವರಗಳನ್ನು ನೀಡಿ", "திட்டமிட்ட சேகரிப்பைக் கோரும்போது தொட்டி அணுகல் விவரங்களைப் பகிரவும்"],
+        "Customer Reminder": ["ग्राहक के लिए याद दिलाना", "ಗ್ರಾಹಕರಿಗೆ ನೆನಪಿಸಿಕೆ", "வாடிக்கையாளர் நினைவூட்டல்"],
+        "Keep the access route clear for collection vehicles": ["संग्रह वाहनों के लिए पहुँच मार्ग खाली रखें", "ಸಂಗ್ರಹ ವಾಹನಗಳಿಗೆ ಪ್ರವೇಶ ಮಾರ್ಗವನ್ನು ತೆರವಾಗಿಡಿ", "சேகரிப்பு வாகனங்கள் செல்லும் பாதையைத் தெளிவாக வைத்திருங்கள்"],
+        "Waste Handling": ["अपशिष्ट प्रबंधन", "ತ್ಯಾಜ್ಯ ನಿರ್ವಹಣೆ", "கழிவு கையாளுதல்"],
+        "Identify the sludge type and site before booking a service": ["सेवा बुक करने से पहले स्लज का प्रकार और स्थल बताएँ", "ಸೇವೆಯನ್ನು ಕಾಯ್ದಿರಿಸುವ ಮೊದಲು ಕೆಸರಿನ ವಿಧ ಮತ್ತು ಸ್ಥಳವನ್ನು ತಿಳಿಸಿ", "சேவையை முன்பதிவு செய்வதற்கு முன் கசடு வகை மற்றும் இடத்தைத் தெரிவிக்கவும்"],
+        "Service Enquiry": ["सेवा पूछताछ", "ಸೇವಾ ವಿಚಾರಣೆ", "சேவை விசாரணை"],
+        "Contact our team for recurring or multi-site collections": ["बार-बार या कई स्थलों से संग्रह के लिए हमारी टीम से संपर्क करें", "ಪುನರಾವರ್ತಿತ ಅಥವಾ ಹಲವು ಸ್ಥಳಗಳ ಸಂಗ್ರಹಕ್ಕಾಗಿ ನಮ್ಮ ತಂಡವನ್ನು ಸಂಪರ್ಕಿಸಿ", "தொடர்ச்சியான அல்லது பல இடங்களிலான சேகரிப்புக்கு எங்கள் குழுவைத் தொடர்புகொள்ளுங்கள்"],
+        "Collection Support": ["संग्रह सहायता", "ಸಂಗ್ರಹ ಸಹಾಯ", "சேகரிப்பு ஆதரவு"],
+        "Need Help Planning a Collection?": ["संग्रह की योजना बनाने में मदद चाहिए?", "ಸಂಗ್ರಹ ಯೋಜಿಸಲು ಸಹಾಯ ಬೇಕೇ?", "சேகரிப்பைத் திட்டமிட உதவி வேண்டுமா?"],
+        "Talk to our service team about pickup scheduling, site access, or recurring sludge management requirements.": ["पिकअप समय, स्थल तक पहुँच या नियमित स्लज प्रबंधन आवश्यकताओं के लिए हमारी सेवा टीम से बात करें।", "ಪಿಕಪ್ ವೇಳಾಪಟ್ಟಿ, ಸ್ಥಳ ಪ್ರವೇಶ ಅಥವಾ ನಿರಂತರ ಕೆಸರು ನಿರ್ವಹಣೆಯ ಅಗತ್ಯಗಳ ಕುರಿತು ನಮ್ಮ ಸೇವಾ ತಂಡದೊಂದಿಗೆ ಮಾತನಾಡಿ.", "சேகரிப்பு நேரம், இட அணுகல் அல்லது தொடர்ச்சியான கசடு மேலாண்மை தேவைகள் குறித்து எங்கள் குழுவுடன் பேசுங்கள்."],
+        "Service Desk": ["सेवा सहायता केंद्र", "ಸೇವಾ ಸಹಾಯವಾಣಿ", "சேவை உதவி மையம்"],
+        "Request a Callback": ["कॉल का अनुरोध करें", "ಮರುಕರೆಗಾಗಿ ವಿನಂತಿಸಿ", "மீண்டும் அழைக்கக் கோருங்கள்"],
+        "Contact Our Team": ["हमारी टीम से संपर्क करें", "ನಮ್ಮ ತಂಡವನ್ನು ಸಂಪರ್ಕಿಸಿ", "எங்கள் குழுவைத் தொடர்புகொள்ளுங்கள்"],
+        "Muk Sludge Management": ["Muk स्लज प्रबंधन", "Muk ಕೆಸರು ನಿರ್ವಹಣೆ", "Muk கசடு மேலாண்மை"],
+        "Muk Sludge Services": ["Muk स्लज सेवाएँ", "Muk ಕೆಸರು ಸೇವೆಗಳು", "Muk கசடு சேவைகள்"],
+        "A Muk service portal for sludge collection, transportation, treatment, and waste documentation requests.": ["स्लज संग्रह, परिवहन, उपचार और अपशिष्ट दस्तावेज़ अनुरोधों के लिए Muk सेवा पोर्टल।", "ಕೆಸರು ಸಂಗ್ರಹ, ಸಾಗಣೆ, ಸಂಸ್ಕರಣೆ ಮತ್ತು ತ್ಯಾಜ್ಯ ದಾಖಲೆಗಳ ವಿನಂತಿಗಾಗಿ Muk ಸೇವಾ ಪೋರ್ಟಲ್.", "கசடு சேகரிப்பு, போக்குவரத்து, சிகிச்சை மற்றும் கழிவு ஆவணக் கோரிக்கைகளுக்கான Muk சேவைத் தளம்."],
+        "Service requests handled by Muk": ["सेवा अनुरोध Muk द्वारा संभाले जाते हैं", "ಸೇವಾ ವಿನಂತಿಗಳನ್ನು Muk ನಿರ್ವಹಿಸುತ್ತದೆ", "சேவை கோரிக்கைகளை Muk கையாளுகிறது"],
+        "Quick Links": ["त्वरित लिंक", "ತ್ವರಿತ ಲಿಂಕ್‌ಗಳು", "விரைவு இணைப்புகள்"],
+        "Sludge Collection Services": ["स्लज संग्रह सेवाएँ", "ಕೆಸರು ಸಂಗ್ರಹ ಸೇವೆಗಳು", "கசடு சேகரிப்பு சேவைகள்"],
+        "Service Information": ["सेवा जानकारी", "ಸೇವಾ ಮಾಹಿತಿ", "சேவைத் தகவல்"],
+        "Privacy Notice": ["गोपनीयता सूचना", "ಗೌಪ್ಯತಾ ಸೂಚನೆ", "தனியுரிமை அறிவிப்பு"],
+        "Service Terms": ["सेवा की शर्तें", "ಸೇವಾ ನಿಯಮಗಳು", "சேவை விதிமுறைகள்"],
+        "Accessibility": ["सुगम्यता", "ಪ್ರವೇಶಸಾಧ್ಯತೆ", "அணுகல்தன்மை"],
+        "Waste Handling Guidance": ["अपशिष्ट प्रबंधन मार्गदर्शन", "ತ್ಯಾಜ್ಯ ನಿರ್ವಹಣೆ ಮಾರ್ಗದರ್ಶನ", "கழிவு கையாளுதல் வழிகாட்டுதல்"],
+        "Portal Information": ["पोर्टल जानकारी", "ಪೋರ್ಟಲ್ ಮಾಹಿತಿ", "தளத் தகவல்"],
+        "Portal:": ["पोर्टल:", "ಪೋರ್ಟಲ್:", "தளம்:"],
+        "Service Requests": ["सेवा अनुरोध", "ಸೇವಾ ವಿನಂತಿಗಳು", "சேவை கோரிக்கைகள்"],
+        "Operator:": ["संचालक:", "ನಿರ್ವಾಹಕರು:", "நிர்வாகி:"],
+        "Support:": ["सहायता:", "ಸಹಾಯ:", "ஆதரவு:"],
+        "Online": ["ऑनलाइन", "ಆನ್‌ಲೈನ್", "ஆன்லைன்"],
+        "© 2026 Muk Sludge Services. All rights reserved.": ["© 2026 Muk स्लज सेवाएँ। सर्वाधिकार सुरक्षित।", "© 2026 Muk ಕೆಸರು ಸೇವೆಗಳು. ಎಲ್ಲಾ ಹಕ್ಕುಗಳನ್ನು ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ.", "© 2026 Muk கசடு சேவைகள். அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை."],
+        "Muk company portal · Information subject to confirmation": ["Muk कंपनी पोर्टल · जानकारी की पुष्टि आवश्यक", "Muk ಕಂಪನಿ ಪೋರ್ಟಲ್ · ಮಾಹಿತಿಯನ್ನು ದೃಢೀಕರಿಸಬೇಕು", "Muk நிறுவனத் தளம் · தகவல் உறுதிப்படுத்தப்பட வேண்டும்"],
+        "Sludge Management Company Login": ["स्लज प्रबंधन कंपनी लॉगिन", "ಕೆಸರು ನಿರ್ವಹಣಾ ಕಂಪನಿ ಲಾಗಿನ್", "கசடு மேலாண்மை நிறுவன உள்நுழைவு"],
+        "Company Email / Mobile Number": ["कंपनी ईमेल / मोबाइल नंबर", "ಕಂಪನಿ ಇಮೇಲ್ / ಮೊಬೈಲ್ ಸಂಖ್ಯೆ", "நிறுவன மின்னஞ்சல் / கைபேசி எண்"],
+        "Enter your registered email or mobile": ["अपना पंजीकृत ईमेल या मोबाइल दर्ज करें", "ನೋಂದಾಯಿತ ಇಮೇಲ್ ಅಥವಾ ಮೊಬೈಲ್ ನಮೂದಿಸಿ", "பதிவு செய்த மின்னஞ்சல் அல்லது கைபேசி எண்ணை உள்ளிடுங்கள்"],
+        "Password": ["पासवर्ड", "ಪಾಸ್‌ವರ್ಡ್", "கடவுச்சொல்"],
+        "Enter your password": ["अपना पासवर्ड दर्ज करें", "ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ", "உங்கள் கடவுச்சொல்லை உள்ளிடுங்கள்"],
+        "Sign In to Company Portal": ["कंपनी पोर्टल में साइन इन करें", "ಕಂಪನಿ ಪೋರ್ಟಲ್‌ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ", "நிறுவன தளத்தில் உள்நுழையுங்கள்"],
+        "Service Partner Enquiry": ["सेवा भागीदार पूछताछ", "ಸೇವಾ ಪಾಲುದಾರ ವಿಚಾರಣೆ", "சேவை கூட்டாளர் விசாரணை"],
+        "Company / Contact Name": ["कंपनी / संपर्क नाम", "ಕಂಪನಿ / ಸಂಪರ್ಕ ಹೆಸರು", "நிறுவனம் / தொடர்பு பெயர்"],
+        "Enter company or contact name": ["कंपनी या संपर्क का नाम दर्ज करें", "ಕಂಪನಿ ಅಥವಾ ಸಂಪರ್ಕದ ಹೆಸರನ್ನು ನಮೂದಿಸಿ", "நிறுவனம் அல்லது தொடர்பு பெயரை உள்ளிடுங்கள்"],
+        "Contact Number": ["संपर्क नंबर", "ಸಂಪರ್ಕ ಸಂಖ್ಯೆ", "தொடர்பு எண்"],
+        "Enter a callback number": ["कॉल के लिए नंबर दर्ज करें", "ಮರುಕರೆಗಾಗಿ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ", "மீண்டும் அழைப்பதற்கான எண்ணை உள்ளிடுங்கள்"],
+        "Send Partner Enquiry": ["भागीदार पूछताछ भेजें", "ಪಾಲುದಾರ ವಿಚಾರಣೆಯನ್ನು ಕಳುಹಿಸಿ", "கூட்டாளர் விசாரணையை அனுப்புங்கள்"],
+        "Service Request": ["सेवा अनुरोध", "ಸೇವಾ ವಿನಂತಿ", "சேவை கோரிக்கை"],
+        "Collection or Service Request": ["संग्रह या सेवा अनुरोध", "ಸಂಗ್ರಹ ಅಥವಾ ಸೇವಾ ವಿನಂತಿ", "சேகரிப்பு அல்லது சேவை கோரிக்கை"],
+        "Contact Name": ["संपर्क नाम", "ಸಂಪರ್ಕ ಹೆಸರು", "தொடர்பு பெயர்"],
+        "Enter contact name": ["संपर्क नाम दर्ज करें", "ಸಂಪರ್ಕ ಹೆಸರನ್ನು ನಮೂದಿಸಿ", "தொடர்பு பெயரை உள்ளிடுங்கள்"],
+        "City / Municipal Area": ["शहर / नगरपालिका क्षेत्र", "ನಗರ / ನಗರಪಾಲಿಕೆ ಪ್ರದೇಶ", "நகரம் / நகராட்சி பகுதி"],
+        "Enter your city or municipal area": ["अपना शहर या नगरपालिका क्षेत्र दर्ज करें", "ನಿಮ್ಮ ನಗರ ಅಥವಾ ನಗರಪಾಲಿಕೆ ಪ್ರದೇಶವನ್ನು ನಮೂದಿಸಿ", "உங்கள் நகரம் அல்லது நகராட்சி பகுதியை உள்ளிடுங்கள்"],
+        "Site Address / Access Notes": ["स्थल का पता / पहुँच संबंधी जानकारी", "ಸ್ಥಳದ ವಿಳಾಸ / ಪ್ರವೇಶದ ವಿವರಗಳು", "இட முகவரி / அணுகல் குறிப்புகள்"],
+        "Enter the collection site address and access details": ["संग्रह स्थल का पता और पहुँच का विवरण दर्ज करें", "ಸಂಗ್ರಹ ಸ್ಥಳದ ವಿಳಾಸ ಮತ್ತು ಪ್ರವೇಶದ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ", "சேகரிப்பு இட முகவரி மற்றும் அணுகல் விவரங்களை உள்ளிடுங்கள்"],
+        "Phone number": ["फ़ोन नंबर", "ದೂರವಾಣಿ ಸಂಖ್ಯೆ", "தொலைபேசி எண்"],
+        "Submit Service Request": ["सेवा अनुरोध जमा करें", "ಸೇವಾ ವಿನಂತಿಯನ್ನು ಸಲ್ಲಿಸಿ", "சேவை கோரிக்கையைச் சமர்ப்பிக்கவும்"],
+        "Language updated.": ["भाषा अपडेट की गई।", "ಭಾಷೆಯನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ.", "மொழி புதுப்பிக்கப்பட்டது."],
+        "Demo sign-in only — authentication is not connected yet.": ["केवल डेमो साइन-इन — प्रमाणीकरण अभी जुड़ा नहीं है।", "ಡೆಮೊ ಸೈನ್-ಇನ್ ಮಾತ್ರ — ದೃಢೀಕರಣ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.", "மாதிரி உள்நுழைவு மட்டும் — அங்கீகாரம் இன்னும் இணைக்கப்படவில்லை."],
+        "Demo enquiry received — connect a backend to process it.": ["डेमो पूछताछ प्राप्त — इसे संसाधित करने के लिए बैकएंड जोड़ें।", "ಡೆಮೊ ವಿಚಾರಣೆ ಸ್ವೀಕರಿಸಲಾಗಿದೆ — ಇದನ್ನು ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲು ಬ್ಯಾಕೆಂಡ್ ಸಂಪರ್ಕಿಸಿ.", "மாதிரி விசாரணை பெறப்பட்டது — இதைச் செயல்படுத்த பின்தளத்தை இணைக்கவும்."],
+        "Demo request received. Reference:": ["डेमो अनुरोध प्राप्त। संदर्भ:", "ಡೆಮೊ ವಿನಂತಿ ಸ್ವೀಕರಿಸಲಾಗಿದೆ. ಉಲ್ಲೇಖ:", "மாதிரி கோரிக்கை பெறப்பட்டது. குறிப்பு:"],
+        "Status updated for Reference": ["संदर्भ की स्थिति अपडेट हुई", "ಉಲ್ಲೇಖದ ಸ್ಥಿತಿ ನವೀಕರಿಸಲಾಗಿದೆ", "குறிப்புக்கான நிலை புதுப்பிக்கப்பட்டது"],
+        "25 Nov 2026": ["25 नव॰ 2026", "25 ನವೆಂ 2026", "25 நவ 2026"],
+        "22 Nov 2026": ["22 नव॰ 2026", "22 ನವೆಂ 2026", "22 நவ 2026"],
+        "18 Nov 2026": ["18 नव॰ 2026", "18 ನವೆಂ 2026", "18 நவ 2026"],
+        "14 Nov 2026": ["14 नव॰ 2026", "14 ನವೆಂ 2026", "14 நவ 2026"],
+        "Muk | Sludge Management Services": ["Muk | स्लज प्रबंधन सेवाएँ", "Muk | ಕೆಸರು ನಿರ್ವಹಣಾ ಸೇವೆಗಳು", "Muk | கசடு மேலாண்மை சேவைகள்"],
+        "Muk sludge management logo": ["Muk स्लज प्रबंधन लोगो", "Muk ಕೆಸರು ನಿರ್ವಹಣೆಯ ಲೋಗೋ", "Muk கசடு மேலாண்மை சின்னம்"],
+        "Font Size Controls": ["फ़ॉन्ट आकार नियंत्रण", "ಅಕ್ಷರ ಗಾತ್ರ ನಿಯಂತ್ರಣಗಳು", "எழுத்துரு அளவு கட்டுப்பாடுகள்"],
+        "Decrease font size": ["फ़ॉन्ट छोटा करें", "ಅಕ್ಷರ ಗಾತ್ರವನ್ನು ಕಡಿಮೆ ಮಾಡಿ", "எழுத்துரு அளவைக் குறைக்கவும்"],
+        "Reset font size": ["फ़ॉन्ट आकार रीसेट करें", "ಅಕ್ಷರ ಗಾತ್ರವನ್ನು ಮರುಹೊಂದಿಸಿ", "எழுத்துரு அளவை மீட்டமைக்கவும்"],
+        "Increase font size": ["फ़ॉन्ट बड़ा करें", "ಅಕ್ಷರ ಗಾತ್ರವನ್ನು ಹೆಚ್ಚಿಸಿ", "எழுத்துரு அளவை அதிகரிக்கவும்"],
+        "Open Navigation Menu": ["नेविगेशन मेनू खोलें", "ನ್ಯಾವಿಗೇಶನ್ ಮೆನು ತೆರೆಯಿರಿ", "வழிசெலுத்தல் பட்டியைத் திறக்கவும்"],
+        "View Service Guidance": ["सेवा मार्गदर्शन देखें", "ಸೇವಾ ಮಾರ್ಗದರ್ಶನವನ್ನು ವೀಕ್ಷಿಸಿ", "சேவை வழிகாட்டுதலைப் பார்க்கவும்"],
+        "Septic Tank Sludge Collection": ["सेप्टिक टैंक स्लज संग्रह", "ಸೆಪ್ಟಿಕ್ ಟ್ಯಾಂಕ್ ಕೆಸರು ಸಂಗ್ರಹ", "செப்டிக் தொட்டி கசடு சேகரிப்பு"],
+        "Sewage Treatment Sludge Collection": ["सीवेज उपचार स्लज संग्रह", "ಕೊಳಚೆನೀರು ಸಂಸ್ಕರಣೆಯ ಕೆಸರು ಸಂಗ್ರಹ", "கழிவுநீர் சுத்திகரிப்பு கசடு சேகரிப்பு"],
+        "Industrial ETP Sludge Collection": ["औद्योगिक ETP स्लज संग्रह", "ಕೈಗಾರಿಕಾ ETP ಕೆಸರು ಸಂಗ್ರಹ", "தொழில்துறை ETP கசடு சேகரிப்பு"],
+        "Grease Trap Waste Collection": ["ग्रीस ट्रैप अपशिष्ट संग्रह", "ಗ್ರೀಸ್ ಟ್ರ್ಯಾಪ್ ತ್ಯಾಜ್ಯ ಸಂಗ್ರಹ", "கிரீஸ் ட்ராப் கழிவு சேகரிப்பு"],
+        "Drain Silt & Grit Removal": ["नाली की गाद और कंकड़ हटाना", "ಚರಂಡಿ ಹೂಳು ಮತ್ತು ಮರಳು ತೆಗೆಯುವಿಕೆ", "வடிகால் சேறு மற்றும் மணல் அகற்றம்"],
+        "Sludge Dewatering & Treatment": ["स्लज से पानी निकालना और उपचार", "ಕೆಸರಿನ ನೀರಿಳಿಸುವಿಕೆ ಮತ್ತು ಸಂಸ್ಕರಣೆ", "கசடு நீர்நீக்கம் மற்றும் சிகிச்சை"],
+        "Collection Support Enquiry": ["संग्रह सहायता पूछताछ", "ಸಂಗ್ರಹ ಸಹಾಯ ವಿಚಾರಣೆ", "சேகரிப்பு ஆதரவு விசாரணை"],
+        "Review the site-access details before booking a pickup.": ["पिकअप बुक करने से पहले स्थल तक पहुँच का विवरण देखें।", "ಪಿಕಪ್ ಕಾಯ್ದಿರಿಸುವ ಮೊದಲು ಸ್ಥಳ ಪ್ರವೇಶದ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.", "சேகரிப்பை முன்பதிவு செய்வதற்கு முன் இட அணுகல் விவரங்களைப் பாருங்கள்."],
+        "Service guidance selected.": ["सेवा मार्गदर्शन चुना गया।", "ಸೇವಾ ಮಾರ್ಗದರ್ಶನ ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ.", "சேவை வழிகாட்டுதல் தேர்ந்தெடுக்கப்பட்டது."],
+        "Please keep the collection access route clear.": ["कृपया संग्रह का पहुँच मार्ग खाली रखें।", "ಸಂಗ್ರಹದ ಪ್ರವೇಶ ಮಾರ್ಗವನ್ನು ತೆರವಾಗಿಡಿ.", "சேகரிப்பு அணுகல் பாதையைத் தெளிவாக வைத்திருங்கள்."],
+        "Choose the correct sludge type when requesting service.": ["सेवा का अनुरोध करते समय सही स्लज प्रकार चुनें।", "ಸೇವೆಯನ್ನು ವಿನಂತಿಸುವಾಗ ಸರಿಯಾದ ಕೆಸರಿನ ವಿಧವನ್ನು ಆಯ್ಕೆಮಾಡಿ.", "சேவையைக் கோரும்போது சரியான கசடு வகையைத் தேர்ந்தெடுக்கவும்."],
+        "Contact our team for recurring or multi-site collections.": ["बार-बार या कई स्थलों से संग्रह के लिए हमारी टीम से संपर्क करें।", "ಪುನರಾವರ್ತಿತ ಅಥವಾ ಹಲವು ಸ್ಥಳಗಳ ಸಂಗ್ರಹಕ್ಕಾಗಿ ನಮ್ಮ ತಂಡವನ್ನು ಸಂಪರ್ಕಿಸಿ.", "தொடர்ச்சியான அல்லது பல இடங்களிலான சேகரிப்புக்கு எங்கள் குழுவைத் தொடர்புகொள்ளுங்கள்."],
+        "Viewing Privacy Policy": ["गोपनीयता नीति देख रहे हैं", "ಗೌಪ್ಯತಾ ನೀತಿಯನ್ನು ವೀಕ್ಷಿಸಲಾಗುತ್ತಿದೆ", "தனியுரிமைக் கொள்கையைப் பார்க்கிறது"],
+        "Viewing Terms of Use": ["उपयोग की शर्तें देख रहे हैं", "ಬಳಕೆಯ ನಿಯಮಗಳನ್ನು ವೀಕ್ಷಿಸಲಾಗುತ್ತಿದೆ", "பயன்பாட்டு விதிமுறைகளைப் பார்க்கிறது"],
+        "Viewing Accessibility Statement": ["सुगम्यता विवरण देख रहे हैं", "ಪ್ರವೇಶಸಾಧ್ಯತಾ ಹೇಳಿಕೆಯನ್ನು ವೀಕ್ಷಿಸಲಾಗುತ್ತಿದೆ", "அணுகல்தன்மை அறிக்கையைப் பார்க்கிறது"],
+        "Viewing Hyperlinking Policy": ["हाइपरलिंक नीति देख रहे हैं", "ಹೈಪರ್‌ಲಿಂಕ್ ನೀತಿಯನ್ನು ವೀಕ್ಷಿಸಲಾಗುತ್ತಿದೆ", "இணைப்பு கொள்கையைப் பார்க்கிறது"],
+        "Book collection and treatment support for septic, sewage, or industrial sludge.": ["सेप्टिक, सीवेज या औद्योगिक स्लज के संग्रह और उपचार सेवा का अनुरोध करें।", "ಸೆಪ್ಟಿಕ್, ಒಳಚರಂಡಿ ಅಥವಾ ಕೈಗಾರಿಕಾ ಕೆಸರಿನ ಸಂಗ್ರಹ ಮತ್ತು ಸಂಸ್ಕರಣಾ ಸೇವೆ ಪಡೆಯಿರಿ.", "செப்டிக், கழிவுநீர் அல்லது தொழில்துறை கசடு சேகரிப்பு மற்றும் சிகிச்சை சேவையைப் பெறுங்கள்."],
+        "Choose treatment methods based on test results and process needs.": ["जाँच परिणाम और प्रक्रिया की ज़रूरत के अनुसार उपचार चुनें।", "ಪರೀಕ್ಷಾ ಫಲಿತಾಂಶ ಮತ್ತು ಪ್ರಕ್ರಿಯೆಯ ಅಗತ್ಯಕ್ಕೆ ತಕ್ಕಂತೆ ಸಂಸ್ಕರಣಾ ವಿಧಾನ ಆಯ್ಕೆಮಾಡಿ.", "பரிசோதனை முடிவுகள் மற்றும் செயல்முறை தேவைக்கேற்ப சிகிச்சையைத் தேர்ந்தெடுங்கள்."],
+        "Adjust aeration, biological loading, and sludge wasting using routine effluent tests.": ["नियमित बहिःस्राव जाँच के आधार पर वातन, जैविक भार और अतिरिक्त स्लज निकासी समायोजित करें।", "ನಿಯಮಿತ ಹೊರಸ್ರಾವ ಪರೀಕ್ಷೆಯ ಆಧಾರದಲ್ಲಿ ಗಾಳಿಯ ಪೂರೈಕೆ, ಜೈವಿಕ ಭಾರ ಮತ್ತು ಹೆಚ್ಚುವರಿ ಕೆಸರು ತೆಗೆಯುವಿಕೆಯನ್ನು ಹೊಂದಿಸಿ.", "வெளியேறும் நீர் பரிசோதனையின்படி காற்றூட்டல், உயிரியல் சுமை மற்றும் கசடு வெளியேற்றத்தைச் சரிசெய்யுங்கள்."],
+        "Suitable organic sludge can yield biogas and less biodegradable solids; treat digestate safely.": ["उपयुक्त जैविक स्लज से बायोगैस मिल सकती है और जैव-अपघटनीय ठोस घट सकते हैं; बचे पदार्थ का सुरक्षित उपचार करें।", "ಸೂಕ್ತ ಸಾವಯವ ಕೆಸರಿನಿಂದ ಜೈವಿಕ ಅನಿಲ ದೊರೆಯಬಹುದು; ಉಳಿದ ಜೀರ್ಣಿತ ಪದಾರ್ಥವನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಸಂಸ್ಕರಿಸಿ.", "பொருத்தமான கரிமக் கசட்டிலிருந்து உயிரிவாயு பெறலாம்; மீதமுள்ள செரிமானப் பொருளைப் பாதுகாப்பாகச் சிகிச்சையளிக்கவும்."],
+        "Mechanical dewatering lowers water and haulage volume, but does not remove contaminants.": ["यांत्रिक निर्जलीकरण पानी और ढुलाई की मात्रा घटाता है, प्रदूषक नहीं हटाता।", "ಯಾಂತ್ರಿಕ ನೀರಿಳಿಸುವಿಕೆ ನೀರು ಮತ್ತು ಸಾಗಣೆ ಪ್ರಮಾಣವನ್ನು ಕಡಿಮೆ ಮಾಡುತ್ತದೆ; ಮಾಲಿನ್ಯಕಾರಕಗಳನ್ನು ತೆಗೆದುಹಾಕುವುದಿಲ್ಲ.", "இயந்திர நீர்நீக்கம் நீரையும் போக்குவரத்து அளவையும் குறைக்கும்; மாசுபடுத்திகளை அகற்றாது."],
+        "Compost tested, non-hazardous organics with bulking material; use only where approved.": ["जाँचे गए गैर-खतरनाक जैविक स्लज को संरचनात्मक सामग्री के साथ कम्पोस्ट करें; अनुमति होने पर ही उपयोग करें।", "ಪರೀಕ್ಷಿಸಿದ ಅಪಾಯಕಾರಿಯಲ್ಲದ ಸಾವಯವ ಕೆಸರನ್ನು ಮಿಶ್ರಣ ವಸ್ತುವಿನೊಂದಿಗೆ ಗೊಬ್ಬರವಾಗಿಸಿ; ಅನುಮತಿ ಇದ್ದಲ್ಲಿ ಮಾತ್ರ ಬಳಸಿ.", "பரிசோதிக்கப்பட்ட அபாயமற்ற கரிமக் கசட்டை கலவைப் பொருளுடன் உரமாக்கி, அனுமதி உள்ள இடங்களில் மட்டும் பயன்படுத்துங்கள்."],
+        "Test each sludge stream. Never land-apply untreated sludge; follow permits.": ["हर स्लज धारा की जाँच करें। अनुपचारित स्लज भूमि पर न डालें; परमिट का पालन करें।", "ಪ್ರತಿ ಕೆಸರು ಹರಿವನ್ನೂ ಪರೀಕ್ಷಿಸಿ. ಸಂಸ್ಕರಿಸದ ಕೆಸರನ್ನು ಭೂಮಿಗೆ ಹಾಕಬೇಡಿ; ಪರವಾನಗಿಗಳನ್ನು ಪಾಲಿಸಿ.", "ஒவ்வொரு கசடு ஓட்டத்தையும் பரிசோதிக்கவும். சிகிச்சையளிக்காத கசடை நிலத்தில் இடாதீர்கள்; அனுமதிகளைப் பின்பற்றுங்கள்."],
+        "Classify each stream; recovery depends on testing, permits, and facility approval.": ["हर धारा का वर्गीकरण करें; पुनर्प्राप्ति जाँच, परमिट और सुविधा की स्वीकृति पर निर्भर है।", "ಪ್ರತಿ ಹರಿವನ್ನೂ ವರ್ಗೀಕರಿಸಿ; ಮರುಪಡೆಯುವಿಕೆ ಪರೀಕ್ಷೆ, ಪರವಾನಗಿ ಮತ್ತು ಘಟಕದ ಅನುಮೋದನೆಯನ್ನು ಅವಲಂಬಿಸಿದೆ.", "ஒவ்வொரு ஓட்டத்தையும் வகைப்படுத்துங்கள்; மீட்பு பரிசோதனை, அனுமதி, நிலைய ஒப்புதலைப் பொறுத்தது."],
+        "Filter presses, centrifuges, and screw presses remove water, not contaminants.": ["फ़िल्टर प्रेस, सेंट्रीफ़्यूज और स्क्रू प्रेस पानी हटाते हैं, प्रदूषक नहीं।", "ಫಿಲ್ಟರ್ ಪ್ರೆಸ್, ಸೆಂಟ್ರಿಫ್ಯೂಜ್ ಮತ್ತು ಸ್ಕ್ರೂ ಪ್ರೆಸ್ ನೀರನ್ನು ತೆಗೆದುಹಾಕುತ್ತವೆ; ಮಾಲಿನ್ಯಕಾರಕಗಳನ್ನಲ್ಲ.", "ஃபில்டர் பிரஸ், சென்ட்ரிஃபியூஜ், ஸ்க்ரூ பிரஸ் ஆகியவை நீரை அகற்றும்; மாசுபடுத்திகளை அல்ல."],
+        "Keep oily and chemical sludge separate from biological sludge. Mixing can change the batch classification; verify requirements with testing and the pollution-control authority.": ["तेलीय और रासायनिक स्लज को जैविक स्लज से अलग रखें। मिलाने से वर्गीकरण बदल सकता है; जाँच और प्रदूषण नियंत्रण प्राधिकरण से पुष्टि करें।", "ಎಣ್ಣೆಯುಕ್ತ ಮತ್ತು ರಾಸಾಯನಿಕ ಕೆಸರನ್ನು ಜೈವಿಕ ಕೆಸರಿನಿಂದ ಪ್ರತ್ಯೇಕಿಸಿ. ಮಿಶ್ರಣದಿಂದ ವರ್ಗೀಕರಣ ಬದಲಾಗಬಹುದು; ಪರೀಕ್ಷೆ ಮತ್ತು ಮಾಲಿನ್ಯ ನಿಯಂತ್ರಣ ಪ್ರಾಧಿಕಾರದಿಂದ ದೃಢಪಡಿಸಿ.", "எண்ணெய் மற்றும் வேதிக் கசடை உயிரியல் கசட்டிலிருந்து பிரிக்கவும். கலப்பதால் வகைப்பாடு மாறலாம்; பரிசோதனை மற்றும் மாசுக் கட்டுப்பாட்டு ஆணையத்திடம் உறுதிப்படுத்துங்கள்."],
+        "Food, dairy, and beverage sludge may suit digestion or composting. Agricultural use needs testing and approval.": ["खाद्य, डेयरी और पेय स्लज पाचन या कम्पोस्टिंग के लिए उपयुक्त हो सकता है। कृषि उपयोग हेतु जाँच और अनुमोदन आवश्यक हैं।", "ಆಹಾರ, ಹಾಲು ಮತ್ತು ಪಾನೀಯ ಕೆಸರು ಜೀರ್ಣಕ್ರಿಯೆ ಅಥವಾ ಗೊಬ್ಬರಕ್ಕೆ ಸೂಕ್ತವಾಗಬಹುದು. ಕೃಷಿ ಬಳಕೆಗೆ ಪರೀಕ್ಷೆ ಮತ್ತು ಅನುಮೋದನೆ ಅಗತ್ಯ.", "உணவு, பால், பானக் கசடு செரிமானம் அல்லது உரமாக்கலுக்கு ஏற்றதாக இருக்கலாம். வேளாண் பயன்பாட்டிற்கு பரிசோதனையும் அனுமதியும் தேவை."],
+        "Alum, lime, and raw-water sludge may suit brick blends after strength and leachate testing.": ["फिटकरी, चूना और कच्चे पानी का स्लज मजबूती और लीचेट जाँच के बाद ईंट मिश्रण के काम आ सकता है।", "ಅಲಮ್, ಸುಣ್ಣ ಮತ್ತು ಕಚ್ಚಾ ನೀರಿನ ಕೆಸರು ಬಲ ಮತ್ತು ಲೀಚೇಟ್ ಪರೀಕ್ಷೆಯ ನಂತರ ಇಟ್ಟಿಗೆ ಮಿಶ್ರಣಕ್ಕೆ ಸೂಕ್ತವಾಗಬಹುದು.", "அலம், சுண்ணாம்பு, மூலநீர் கசடு ஆகியவை வலிமை மற்றும் கசிவு பரிசோதனைக்குப் பிறகு செங்கல் கலவைக்கு ஏற்றதாக இருக்கலாம்."],
+        "Send suitable material to an approved cement kiln only with facility acceptance and current permits.": ["ಸुविधा की स्वीकृति और वर्तमान परमिट के साथ ही उपयुक्त सामग्री स्वीकृत सीमेंट भट्ठे में भेजें।", "ಘಟಕದ ಒಪ್ಪಿಗೆ ಮತ್ತು ಪ್ರಸ್ತುತ ಪರವಾನಗಿಗಳಿದ್ದರೆ ಮಾತ್ರ ಸೂಕ್ತ ವಸ್ತುವನ್ನು ಅನುಮೋದಿತ ಸಿಮೆಂಟ್ ಗೂಡಿಗೆ ಕಳುಹಿಸಿ.", "நிலைய ஏற்றுக்கொள்ளுதலும் நடப்பு அனுமதிகளும் இருந்தால் மட்டுமே பொருத்தமான பொருளை அங்கீகரிக்கப்பட்ட சிமெண்ட் சூளைக்கு அனுப்புங்கள்."],
+        "Use an authorized TSDF or recovery facility approved for the tested waste.": ["जाँचे गए अपशिष्ट के लिए अधिकृत TSDF या स्वीकृत पुनर्प्राप्ति सुविधा का उपयोग करें।", "ಪರೀಕ್ಷಿಸಿದ ತ್ಯಾಜ್ಯಕ್ಕೆ ಅನುಮೋದಿತ TSDF ಅಥವಾ ಮರುಪಡೆಯುವಿಕೆ ಘಟಕ ಬಳಸಿ.", "பரிசோதிக்கப்பட்ட கழிவுக்கான அங்கீகரிக்கப்பட்ட TSDF அல்லது மீட்பு நிலையத்தைப் பயன்படுத்துங்கள்."],
+        "Keep applicable Form-3/4 records and Form-10 transport documents. Verify current CPCB / State PCB rules; never open-dump sludge.": ["लागू Form-3/4 रिकॉर्ड और Form-10 परिवहन दस्तावेज़ रखें। वर्तमान CPCB / राज्य PCB नियम जाँचें; स्लज खुले में न डालें।", "ಅನ್ವಯಿಸುವ Form-3/4 ದಾಖಲೆ ಮತ್ತು Form-10 ಸಾಗಣೆ ದಾಖಲೆಗಳನ್ನು ಇಡಿ. ಪ್ರಸ್ತುತ CPCB / ರಾಜ್ಯ PCB ನಿಯಮ ಪರಿಶೀಲಿಸಿ; ಕೆಸರನ್ನು ತೆರೆದ ಸ್ಥಳದಲ್ಲಿ ಸುರಿಯಬೇಡಿ.", "பொருந்தும் Form-3/4 பதிவுகள் மற்றும் Form-10 போக்குவரத்து ஆவணங்களை வைத்திருங்கள். தற்போதைய CPCB / மாநில PCB விதிகளைச் சரிபார்த்து, கசடை திறந்த வெளியில் கொட்டாதீர்கள்."],
+        "Saved in this browser only.": ["इसी ब्राउज़र में सहेजा गया।", "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲೇ ಉಳಿಸಲಾಗಿದೆ.", "இந்த உலாவியில் மட்டும் சேமிக்கப்பட்டது."],
+        "Demo reminder only; verify your applicable storage limit.": ["केवल डेमो अनुस्मारक; लागू भंडारण सीमा जाँचें।", "ಡೆಮೊ ನೆನಪಿಸುವಿಕೆ ಮಾತ್ರ; ಅನ್ವಯಿಸುವ ಸಂಗ್ರಹ ಮಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.", "மாதிரி நினைவூட்டல் மட்டுமே; பொருந்தும் சேமிப்பு வரம்பைச் சரிபார்க்கவும்."],
+        "Haulage estimate only; excludes treatment and equipment costs.": ["केवल ढुलाई का अनुमान; उपचार और उपकरण लागत शामिल नहीं।", "ಸಾಗಣೆ ಅಂದಾಜು ಮಾತ್ರ; ಸಂಸ್ಕರಣೆ ಮತ್ತು ಉಪಕರಣ ವೆಚ್ಚ ಸೇರಿಲ್ಲ.", "போக்குவரத்து மதிப்பீடு மட்டுமே; சிகிச்சை மற்றும் கருவிச் செலவு சேர்க்கப்படவில்லை."],
+        "Assumes dry solids are conserved; actual results vary.": ["शुष्क ठोस स्थिर मानता है; वास्तविक परिणाम अलग हो सकते हैं।", "ಒಣ ಘನಾಂಶ ಸ್ಥಿರವೆಂದು ಪರಿಗಣಿಸುತ್ತದೆ; ನೈಜ ಫಲಿತಾಂಶ ಬದಲಾಗಬಹುದು.", "உலர் திடப்பொருள் மாறாது எனக் கருதுகிறது; உண்மை முடிவுகள் மாறலாம்."],
+        "Planning draft only. Verify current Form-10 requirements with your State PCB.": ["केवल योजना हेतु प्रारूप। वर्तमान Form-10 आवश्यकताएँ राज्य PCB से जाँचें।", "ಯೋಜನೆಗಾಗಿ ಕರಡು ಮಾತ್ರ. ಪ್ರಸ್ತುತ Form-10 ಅಗತ್ಯಗಳನ್ನು ರಾಜ್ಯ PCB ಯಿಂದ ಪರಿಶೀಲಿಸಿ.", "திட்டமிடலுக்கான வரைவு மட்டுமே. தற்போதைய Form-10 தேவைகளை மாநில PCB யிடம் சரிபார்க்கவும்."],
+        "Sludge collection, treatment, and documentation services.": ["स्लज संग्रह, उपचार और दस्तावेज़ सेवाएँ।", "ಕೆಸರು ಸಂಗ್ರಹ, ಸಂಸ್ಕರಣೆ ಮತ್ತು ದಾಖಲೆ ಸೇವೆಗಳು.", "கசடு சேகரிப்பு, சிகிச்சை, ஆவணச் சேவைகள்."],
+        "Contact our team about collection and sludge services.": ["संग्रह और स्लज सेवाओं के लिए हमारी टीम से संपर्क करें।", "ಸಂಗ್ರಹ ಮತ್ತು ಕೆಸರು ಸೇವೆಗಳಿಗಾಗಿ ನಮ್ಮ ತಂಡವನ್ನು ಸಂಪರ್ಕಿಸಿ.", "சேகரிப்பு மற்றும் கசடு சேவைகளுக்கு எங்கள் குழுவைத் தொடர்புகொள்ளுங்கள்."],
+      };
+
+      const languageIndexes = { hi: 0, kn: 1, ta: 2 };
+      const originalTextNodes = new WeakMap();
+      const originalAttributes = new WeakMap();
+      const translatedAttributes = ["placeholder", "title", "aria-label", "alt"];
+      const originalPageTitle = document.title;
+      let currentLanguage = "en";
+
+      function normalizeTranslationKey(value) {
+        return value.replace(/\s+/g, " ").trim();
+      }
+
+      function translatedText(value) {
+        const key = normalizeTranslationKey(value);
+        const translation = translations[key];
+        return translation
+          ? translation[languageIndexes[currentLanguage]] || value
+          : value;
+      }
+
+      function setLanguage(language) {
+        currentLanguage = Object.prototype.hasOwnProperty.call(
+          languageIndexes,
+          language,
+        )
+          ? language
+          : "en";
+
+        const walker = document.createTreeWalker(
+          document.body,
+          NodeFilter.SHOW_TEXT,
+        );
+        let textNode;
+        while ((textNode = walker.nextNode())) {
+          if (!originalTextNodes.has(textNode)) {
+            originalTextNodes.set(textNode, textNode.nodeValue);
+          }
+          const original = originalTextNodes.get(textNode);
+          const key = normalizeTranslationKey(original);
+          if (!key) continue;
+
+          const leading = original.match(/^\s*/)[0];
+          const trailing = original.match(/\s*$/)[0];
+          textNode.nodeValue = leading + translatedText(original) + trailing;
+        }
+
+        document.querySelectorAll("body *").forEach((element) => {
+          if (!originalAttributes.has(element)) {
+            const values = {};
+            translatedAttributes.forEach((attribute) => {
+              if (element.hasAttribute(attribute)) {
+                values[attribute] = element.getAttribute(attribute);
+              }
+            });
+            originalAttributes.set(element, values);
+          }
+
+          const values = originalAttributes.get(element);
+          translatedAttributes.forEach((attribute) => {
+            if (Object.prototype.hasOwnProperty.call(values, attribute)) {
+              element.setAttribute(attribute, translatedText(values[attribute]));
+            }
+          });
+        });
+
+        document.documentElement.lang =
+          currentLanguage === "en" ? "en" : currentLanguage;
+        document.title = translatedText(originalPageTitle);
+        renderBatchLog();
+        showToast("Language updated.");
+      }
+
+      const batchStorageKey = "mukSludgeBatchLog";
+
+      // Initialize Lucide icons
+      lucide.createIcons();
+      initializeOperationsToolkit();
+
+      function getLocalDateValue(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return year + "-" + month + "-" + day;
+      }
+
+      function initializeOperationsToolkit() {
+        const dateInput = document.getElementById("batch-date");
+        const today = getLocalDateValue(new Date());
+        dateInput.max = today;
+        dateInput.value = today;
+        renderBatchLog();
+      }
+
+      function loadSludgeBatches() {
+        let serialized;
+        try {
+          serialized = localStorage.getItem(batchStorageKey);
+        } catch (error) {
+          console.error("Could not read the local batch log.", error);
+          showToast(translatedText("Unable to read the local batch log. Clear invalid browser data before adding more batches."));
+          return null;
+        }
+
+        if (!serialized) return [];
+
+        try {
+          const batches = JSON.parse(serialized);
+          const validStreams = ["organic", "mineral", "oily", "hazardous"];
+          if (
+            !Array.isArray(batches) ||
+            !batches.every((batch) => {
+              return (
+                batch &&
+                typeof batch.id === "string" &&
+                batch.id.trim().length > 0 &&
+                batch.id.length <= 32 &&
+                validStreams.includes(batch.stream) &&
+                typeof batch.storedAt === "string" &&
+                Number.isFinite(
+                  new Date(batch.storedAt + "T00:00:00").getTime(),
+                ) &&
+                getLocalDateValue(new Date(batch.storedAt + "T00:00:00")) ===
+                  batch.storedAt &&
+                Number.isFinite(batch.wetTonnes) &&
+                batch.wetTonnes > 0
+              );
+            })
+          ) {
+            throw new TypeError("Saved batch data is invalid.");
+          }
+          return batches;
+        } catch (error) {
+          console.error("The saved local batch log is invalid.", error);
+          showToast(translatedText("Unable to read the local batch log. Clear invalid browser data before adding more batches."));
+          return null;
+        }
+      }
+
+      function saveSludgeBatches(batches) {
+        try {
+          localStorage.setItem(batchStorageKey, JSON.stringify(batches));
+          return true;
+        } catch (error) {
+          console.error("Could not save the local batch log.", error);
+          showToast(translatedText("Unable to save the local batch log. Check browser storage and try again."));
+          return false;
+        }
+      }
+
+      function renderBatchLog() {
+        const tableBody = document.getElementById("batch-log-body");
+        if (!tableBody) return;
+
+        const batches = loadSludgeBatches();
+        if (!batches) return;
+
+        tableBody.replaceChildren();
+        if (batches.length === 0) {
+          const row = tableBody.insertRow();
+          const cell = row.insertCell();
+          cell.colSpan = 4;
+          cell.className = "py-3 text-center text-slate-400";
+          cell.textContent = translatedText("No batches logged yet.");
+          return;
+        }
+
+        const streamLabels = {
+          organic: "Organic / biological",
+          mineral: "Non-hazardous mineral",
+          oily: "Oily / high-calorific",
+          hazardous: "Hazardous / metal-bearing",
+        };
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        batches.forEach((batch) => {
+          const row = tableBody.insertRow();
+          const storedDate = new Date(batch.storedAt + "T00:00:00");
+          const daysStored = Math.max(
+            0,
+            Math.floor((today - storedDate) / 86400000),
+          );
+          const daysLeft = 90 - daysStored;
+          const reminder =
+            daysLeft <= 0
+              ? translatedText("Review now")
+              : daysLeft <= 15
+                ? translatedText("Due soon") +
+                  ": " +
+                  daysLeft +
+                  " " +
+                  translatedText("days left")
+                : daysLeft + " " + translatedText("days left");
+
+          const batchCell = row.insertCell();
+          batchCell.className = "py-2 pr-2";
+          const batchName = document.createElement("strong");
+          batchName.className = "block text-slate-800";
+          batchName.textContent = batch.id;
+          const streamName = document.createElement("span");
+          streamName.className = "block text-[10px] text-slate-500";
+          streamName.textContent = translatedText(streamLabels[batch.stream] || batch.stream);
+          batchCell.append(batchName, streamName);
+
+          const storedCell = row.insertCell();
+          storedCell.className = "py-2 pr-2 text-slate-600";
+          storedCell.textContent =
+            batch.storedAt + " · " + Number(batch.wetTonnes).toFixed(2) + " t";
+
+          const reminderCell = row.insertCell();
+          reminderCell.className =
+            "py-2 pr-2 " +
+            (daysLeft <= 15 ? "font-semibold text-amber-700" : "text-slate-600");
+          reminderCell.textContent = reminder;
+
+          const actionCell = row.insertCell();
+          actionCell.className = "py-2";
+          const removeButton = document.createElement("button");
+          removeButton.type = "button";
+          removeButton.className = "text-red-700 hover:underline";
+          removeButton.textContent = translatedText("Remove");
+          removeButton.addEventListener("click", () => removeSludgeBatch(batch.id));
+          actionCell.appendChild(removeButton);
+        });
+      }
+
+      function addSludgeBatch(event) {
+        event.preventDefault();
+        const id = document.getElementById("batch-id").value.trim();
+        const stream = document.getElementById("batch-stream").value;
+        const storedAt = document.getElementById("batch-date").value;
+        const wetTonnes = Number(
+          document.getElementById("batch-mass").value,
+        );
+        const today = getLocalDateValue(new Date());
+
+        if (!id || !storedAt || !Number.isFinite(wetTonnes) || wetTonnes <= 0) {
+          showToast(translatedText("Enter a batch ID, date, and positive wet mass."));
+          return;
+        }
+        if (storedAt > today) {
+          showToast(translatedText("Storage date cannot be in the future."));
+          return;
+        }
+
+        const batches = loadSludgeBatches();
+        if (!batches) return;
+        if (batches.some((batch) => batch.id.toLowerCase() === id.toLowerCase())) {
+          showToast(translatedText("This Batch ID already exists."));
+          return;
+        }
+
+        batches.push({ id, stream, storedAt, wetTonnes });
+        if (!saveSludgeBatches(batches)) return;
+
+        document.getElementById("batch-log-form").reset();
+        document.getElementById("batch-date").value = today;
+        renderBatchLog();
+        showToast(translatedText("Batch added to local log."));
+      }
+
+      function removeSludgeBatch(batchId) {
+        const batches = loadSludgeBatches();
+        if (!batches) return;
+        const remaining = batches.filter((batch) => batch.id !== batchId);
+        if (!saveSludgeBatches(remaining)) return;
+        renderBatchLog();
+        showToast(translatedText("Batch removed."));
+      }
+
+      function calculateDewateringSavings(event) {
+        if (event) event.preventDefault();
+
+        const wetTonnes = Number(document.getElementById("calc-mass").value);
+        const currentSolids = Number(
+          document.getElementById("calc-current-solids").value,
+        );
+        const targetSolids = Number(
+          document.getElementById("calc-target-solids").value,
+        );
+        const ratePerTonne = Number(
+          document.getElementById("calc-rate").value,
+        );
+
+        if (
+          ![wetTonnes, currentSolids, targetSolids, ratePerTonne].every(
+            Number.isFinite,
+          ) ||
+          wetTonnes <= 0 ||
+          currentSolids <= 0 ||
+          currentSolids >= 100 ||
+          targetSolids <= 0 ||
+          targetSolids > 99 ||
+          ratePerTonne < 0
+        ) {
+          showToast(translatedText("Enter valid values for the estimate."));
+          return;
+        }
+        if (targetSolids <= currentSolids) {
+          showToast(translatedText("Target solids must be higher than current solids."));
+          return;
+        }
+
+        const postDewateringTonnes =
+          wetTonnes * (currentSolids / targetSolids);
+        const costBefore = wetTonnes * ratePerTonne;
+        const costAfter = postDewateringTonnes * ratePerTonne;
+        const estimatedSavings = Math.max(0, costBefore - costAfter);
+        const currency = new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency: "INR",
+          maximumFractionDigits: 0,
+        });
+
+        document.getElementById("cost-before").textContent =
+          currency.format(costBefore);
+        document.getElementById("cost-after").textContent =
+          currency.format(costAfter);
+        document.getElementById("cost-saved").textContent =
+          currency.format(estimatedSavings);
+        document.getElementById("cost-before-bar").style.width = "100%";
+        document.getElementById("cost-after-bar").style.width =
+          (costBefore > 0 ? (costAfter / costBefore) * 100 : 0) + "%";
+        document.getElementById("mass-after-dewatering").textContent =
+          translatedText("Estimated post-dewatering mass:") +
+          " " +
+          postDewateringTonnes.toFixed(2) +
+          " " +
+          translatedText("tonnes.");
+        document
+          .getElementById("dewatering-result")
+          .classList.remove("hidden");
+      }
+
+      function updateManifestPreview(event) {
+        if (event) event.preventDefault();
+        const fields = [
+          ["manifest-generator", "preview-generator"],
+          ["manifest-transporter", "preview-transporter"],
+          ["manifest-receiver", "preview-receiver"],
+          ["manifest-stream", "preview-stream"],
+          ["manifest-reference", "preview-reference"],
+        ];
+        fields.forEach(([inputId, previewId]) => {
+          document.getElementById(previewId).textContent =
+            document.getElementById(inputId).value.trim();
+        });
+        document.getElementById("preview-quantity").textContent =
+          document.getElementById("manifest-quantity").value + " tonnes";
+      }
+
+      function printManifest() {
+        const form = document.getElementById("manifest-form");
+        if (!form.reportValidity()) return;
+        updateManifestPreview();
+        document.getElementById("manifest-details").open = true;
+        window.print();
+      }
+
+      // Font Size Accessibility Switcher
+      function changeFontSize(step) {
+        const html = document.documentElement;
+        if (step === 0) {
+          html.style.fontSize = "16px";
+        } else {
+          const current = parseFloat(getComputedStyle(html).fontSize);
+          const next = Math.min(19, Math.max(14, current + step));
+          html.style.fontSize = next + "px";
+        }
+      }
+
+      // Mobile Navigation Toggle
+      function toggleMobileMenu() {
+        document.getElementById("mobile-menu").classList.toggle("hidden");
+      }
+
+      // Search & Filter Services
+      function filterServices() {
+        const query = document
+          .getElementById("service-search")
+          .value.toLowerCase()
+          .trim();
+        const cards = document.querySelectorAll(".service-card");
+        let visibleCount = 0;
+
+        cards.forEach((card) => {
+          const text = card.innerText.toLowerCase();
+          const keywords = card.getAttribute("data-keywords") || "";
+          if (text.includes(query) || keywords.includes(query)) {
+            card.classList.remove("hidden");
+            visibleCount++;
+          } else {
+            card.classList.add("hidden");
+          }
+        });
+
+        document
+          .getElementById("no-services-msg")
+          .classList.toggle("hidden", visibleCount > 0);
+      }
+
+      function filterByCategory(category, btnElement) {
+        document.querySelectorAll(".cat-btn").forEach((btn) => {
+          btn.classList.remove("bg-gov-navy", "text-white");
+          btn.classList.add(
+            "bg-white",
+            "border",
+            "border-slate-200",
+            "text-slate-700",
+          );
+        });
+        btnElement.classList.remove(
+          "bg-white",
+          "border",
+          "border-slate-200",
+          "text-slate-700",
+        );
+        btnElement.classList.add("bg-gov-navy", "text-white");
+
+        const cards = document.querySelectorAll(".service-card");
+        let visibleCount = 0;
+        cards.forEach((card) => {
+          if (
+            category === "all" ||
+            card.getAttribute("data-category") === category
+          ) {
+            card.classList.remove("hidden");
+            visibleCount++;
+          } else {
+            card.classList.add("hidden");
+          }
+        });
+        document
+          .getElementById("no-services-msg")
+          .classList.toggle("hidden", visibleCount > 0);
+      }
+
+      function quickSearch(term) {
+        document.getElementById("service-search").value = term;
+        filterServices();
+        scrollToServices();
+      }
+
+      function resetFilters() {
+        document.getElementById("service-search").value = "";
+        filterServices();
+      }
+
+      function scrollToServices() {
+        document
+          .getElementById("services")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+
+      // Modal Controls
+      function openModal(id) {
+        document.getElementById(id).classList.remove("hidden");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.add("hidden");
+      }
+
+      function openServiceModal(serviceName) {
+        const title = document.getElementById("serviceModalTitle");
+        title.textContent = serviceName;
+        if (title.firstChild) {
+          originalTextNodes.set(title.firstChild, serviceName);
+          title.firstChild.nodeValue = translatedText(serviceName);
+        }
+        openModal("serviceModal");
+      }
+
+      function handleAuthSubmit(e, modalId, msg) {
+        e.preventDefault();
+        closeModal(modalId);
+        showToast(msg);
+      }
+
+      function submitServiceApplication(e) {
+        e.preventDefault();
+        const randomRef = "WST2026" + Math.floor(10000 + Math.random() * 90000);
+        closeModal("serviceModal");
+        showToast(translatedText("Demo request received. Reference:") + " " + randomRef);
+      }
+
+      // Toast Notification
+      let toastTimer;
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        const toastMessage = document.getElementById("toast-msg");
+        toastMessage.textContent = message;
+        if (toastMessage.firstChild) {
+          originalTextNodes.set(toastMessage.firstChild, message);
+          toastMessage.firstChild.nodeValue = translatedText(message);
+        }
+        toast.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add("hidden");
+        }, 3500);
+      }
+    </script>
+  </body>
+</html>

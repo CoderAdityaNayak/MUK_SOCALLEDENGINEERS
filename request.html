@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Requests</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fafafa;color:#000;font:400 14px "Google Sans Flex","Google Sans","Product Sans",Nunito,system-ui,sans-serif;font-variation-settings:"ROND" 100}
+b,h1,h3,th,button{font-weight:700}
+nav{display:flex;gap:8px;padding:14px 24px;background:#fff;border-bottom:1.5px solid #e5e5e5;align-items:center}
+nav b{margin-right:12px;font-size:16px}nav a{padding:7px 16px;border-radius:99px;color:#000;text-decoration:none;border:1.5px solid #e5e5e5}nav a.on{background:#000;color:#fff;border-color:#000}
+main{padding:22px 24px;max-width:1200px;margin:auto}
+h1{font-size:22px;margin:0 0 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px}
+.card{background:#fff;border:1.5px solid #e5e5e5;border-radius:20px;padding:18px}
+.card h3{margin:0 0 12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.big{font-size:34px;font-weight:800;line-height:1.1}.sub{opacity:.6;margin-top:4px}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1px solid #e5e5e5;text-align:left;font-size:13px}
+.pill{padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;display:inline-block}
+.ok{background:#22c55e}.warn{background:#fbbf24}.bad{background:#ef4444}
+input{font:inherit;font-variation-settings:"ROND" 100;border:1.5px solid #000;border-radius:12px;padding:8px;width:100%;background:#fff;color:#000}
+label{display:block;font-size:12px;margin:8px 0 3px;font-weight:700}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-variation-settings:"ROND" 100;background:#000;color:#fff;border:0;border-radius:99px;padding:10px 18px;cursor:pointer}
+canvas{max-height:280px}.empty{padding:30px;text-align:center;opacity:.6}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#000;color:#fff;padding:10px 18px;border-radius:99px;font-weight:700}
+select,textarea{font:inherit;font-variation-settings:"ROND" 100;border:1.5px solid #000;border-radius:12px;padding:8px;width:100%;background:#fff;color:#000}
+.chk{display:inline-flex;gap:6px;align-items:center;margin-right:14px;font-weight:700}.chk input{width:auto}
+.dk{background:#000;color:#fff}.loc{border:1.5px solid #e5e5e5;border-radius:16px;padding:14px}
+.locs{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.btn2{background:#fff;color:#000;border:1.5px solid #000;border-radius:99px;padding:7px 14px;font-weight:700;text-decoration:none;font-size:12px;cursor:pointer;display:inline-block;font-family:inherit}
+.btn1{background:#000;color:#fff;border:0;border-radius:99px;padding:8px 14px;font-weight:700;text-decoration:none;font-size:12px;cursor:pointer;display:inline-block}
+</style></head><body>
+<nav><b>ETP</b><a href="inspector.html">Inspector</a><a href="water.html">Water</a><a href="sludge.html">Sludge</a><a href="location.html">Locations</a><a href="request.html" class="on">Requests</a></nav>
+<main id="m"><h1>New request</h1>
+<div class="grid">
+ <div class="card"><h3>Create request</h3>
+  <label>Location *</label><select id="r_loc" onchange="pickLoc()"></select>
+  <div class="row"><div><label>Request type *</label><select id="r_type" onchange="unitLbl()"></select></div><div><label id="r_ul">Quantity *</label><input id="r_qty" type="number" min="0" step="any"></div></div>
+  <div class="row"><div><label>Needed by</label><input id="r_date" type="date"></div><div><label>Priority</label><select id="r_pri"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select></div></div>
+  <label>Requested by</label><input id="r_by" placeholder="Name">
+  <label>Notes</label><textarea id="r_notes" rows="2"></textarea>
+  <p><button onclick="submitReq()">Submit request</button> <a class="btn2" href="location.html">+ Add location</a></p></div>
+ <div class="card"><h3>Selected location</h3><div id="r_info" class="empty">Pick a location.</div></div>
+</div>
+<div class="card"><h3>All requests</h3><div id="r_list"></div></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const FIREBASE={apiKey:"AIzaSyCeFqZ2VF1E1YK02_eBcwK200iSjF6zQ4I",authDomain:"comedykars.firebaseapp.com",projectId:"comedykars",storageBucket:"comedykars.firebasestorage.app",messagingSenderId:"675523820493",appId:"1:675523820493:web:f39e101544c0f973b82284"};
+const db=(firebase.initializeApp(FIREBASE),firebase.firestore());let charts=[];
+const $=id=>document.getElementById(id),m=$("m"),f1=x=>(+x).toFixed(1),f2=x=>(+x).toFixed(2);
+const toast=t=>{const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3500)};
+const when=d=>d.toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const weekStart=()=>{const d=new Date(),k=(d.getDay()+6)%7;return new Date(d.getFullYear(),d.getMonth(),d.getDate()-k)};
+const killCharts=()=>{charts.forEach(c=>c.destroy());charts=[]};
+const axis={grid:{color:"#eee"},ticks:{color:"#000"}};
+
+
+const G=id=>document.getElementById(id);let locs=[],reqs=[];
+G("r_date").value=new Date(Date.now()+864e5).toISOString().slice(0,10);
+db.collection("locations").onSnapshot(s=>{locs=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>a.contractor.localeCompare(b.contractor));const keep=G("r_loc").value||new URLSearchParams(location.search).get("loc");
+ G("r_loc").innerHTML='<option value="">Select…</option>'+locs.map(l=>`<option value="${l.id}">${l.contractor} — ${l.location}</option>`).join("");if(keep&&locs.find(l=>l.id===keep))G("r_loc").value=keep;pickLoc()});
+function cur(){return locs.find(l=>l.id===G("r_loc").value)}
+function pickLoc(){const l=cur();G("r_type").innerHTML=l?l.services.map(s=>`<option value="${s}">${s==="water"?"Water (clean)":"Sludge cake"}</option>`).join(""):"";unitLbl();
+ G("r_info").className=l?"":"empty";G("r_info").innerHTML=l?`<b style="font-size:16px">${l.contractor}</b><br>${l.location}<br><p>${l.services.map(x=>`<span class="pill ${x==="water"?"ok":"warn"}">${x.toUpperCase()}</span>`).join(" ")}</p>${l.contact_person?l.contact_person+" · ":""}${l.phone||""}<br><small>GPS ${(+l.lat).toFixed(5)}, ${(+l.lng).toFixed(5)}${l.tanker_capacity_m3?" · tanker "+l.tanker_capacity_m3+" m³":""}</small>`:"Pick a location."}
+const unit=t=>t==="water"?"m³":"kg";
+function unitLbl(){G("r_ul").textContent="Quantity ("+unit(G("r_type").value||"water")+") *"}
+async function submitReq(){const l=cur(),q=parseFloat(G("r_qty").value),t=G("r_type").value;
+ if(!l)return toast("Select a location");if(!(q>0))return toast("Enter a quantity");
+ await db.collection("requests").add({location_id:l.id,contractor:l.contractor,contact_person:l.contact_person||"",phone:l.phone||"",location:l.location,lat:l.lat,lng:l.lng,type:t,quantity:q,unit:unit(t),needed_by:G("r_date").value,priority:G("r_pri").value,requested_by:G("r_by").value.trim(),notes:G("r_notes").value.trim(),status:"pending",created_at:new Date().toISOString()});
+ G("r_qty").value="";G("r_notes").value="";toast("Request submitted")}
+const cancelReq=id=>confirm("Cancel this request?")&&db.collection("requests").doc(id).update({status:"cancelled"});
+const SC={pending:"warn",accepted:"ok",delivered:"dk",rejected:"bad",cancelled:"bad"};
+db.collection("requests").onSnapshot(s=>{reqs=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>a.created_at<b.created_at?1:-1);
+ G("r_list").innerHTML=reqs.length?`<table><tr><th>Created</th><th>Contractor</th><th>Type</th><th>Qty</th><th>Needed by</th><th>Priority</th><th>Status</th><th></th></tr>${reqs.map(r=>`<tr><td>${when(new Date(r.created_at))}</td><td><b>${r.contractor}</b><br><small>${r.location}</small></td><td>${r.type}</td><td><b>${r.quantity}</b> ${r.unit}</td><td>${r.needed_by||"–"}</td><td>${r.priority}</td>
+  <td><span class="pill ${SC[r.status]||""}">${r.status.toUpperCase()}</span>${r.reject_reason?`<br><small>${r.reject_reason}</small>`:""}</td><td>${r.status==="pending"?`<button class="btn2" onclick="cancelReq('${r.id}')">Cancel</button>`:""}</td></tr>`).join("")}</table>`:'<div class="empty">No requests yet.</div>'},
+ e=>G("r_list").innerHTML="Firestore error: "+e.message);
+</script></body></html>

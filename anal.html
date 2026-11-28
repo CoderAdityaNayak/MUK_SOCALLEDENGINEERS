@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muk · Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fafafa;color:#000;font:400 14px "Google Sans Flex","Google Sans","Product Sans",Nunito,system-ui,sans-serif;font-variation-settings:"ROND" 100}
+b,h1,h2,h3,th,button{font-weight:700}
+nav{display:flex;gap:8px;padding:14px 24px;background:#fff;border-bottom:1.5px solid #e5e5e5;align-items:center;flex-wrap:wrap}
+nav b{margin-right:12px;font-size:16px}nav a{padding:7px 16px;border-radius:99px;color:#000;text-decoration:none;border:1.5px solid #e5e5e5}nav a.on{background:#000;color:#fff;border-color:#000}
+main{padding:22px 24px;max-width:1200px;margin:auto}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:17px;margin:26px 0 4px}.lead{opacity:.65;margin:0 0 14px;max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px}
+.card{background:#fff;border:1.5px solid #e5e5e5;border-radius:20px;padding:18px;overflow-x:auto}
+.card h3{margin:0 0 12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.big{font-size:32px;font-weight:800;line-height:1.1}.sub{opacity:.6;margin-top:4px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1px solid #e5e5e5;text-align:left;font-size:13px;vertical-align:top}
+.pill{padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;display:inline-block;white-space:nowrap}
+.ok{background:#22c55e}.warn{background:#fbbf24}.bad{background:#ef4444}.dk{background:#000;color:#fff}
+input[type=number]{font:inherit;border:1.5px solid #000;border-radius:12px;padding:8px;width:100%;background:#fff;color:#000}
+input[type=range]{width:100%;accent-color:#000}
+label{display:block;font-size:12px;margin:8px 0 3px;font-weight:700}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.empty{padding:20px;text-align:center;opacity:.6}
+canvas{max-height:280px}
+.bar{height:10px;border-radius:99px;background:#eee;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:#000}
+.best{background:#f1f1f1}
+small,.note{opacity:.65}
+</style></head><body>
+<nav><b>ETP</b><a href="inspector.html">Inspector</a><a href="water.html">Water</a><a href="sludge.html">Sludge</a><a href="location.html">Locations</a><a href="request.html">Requests</a><a href="analysis.html" class="on">Analysis</a></nav>
+<main>
+<h1>Muk · sludge problem analysis</h1>
+<p class="lead">From generation to disposal: live figures from your plant data, the handling problems behind them, compliance status, and a scored comparison of handling systems.</p>
+
+<h2>1 · Sludge generation</h2>
+<p class="lead">How much sludge does each m³ of wastewater leave behind?</p>
+<div class="kpis" id="kpis"><div class="empty">Loading…</div></div>
+
+<h2>2 · Characterisation</h2>
+<p class="lead">What is the sludge made of? Dry-solids split is estimated from lab and jar-test inputs; confirm with a laboratory analysis before disposal.</p>
+<div class="grid">
+ <div class="card"><h3>Dry-solids composition</h3><div id="comp"></div></div>
+ <div class="card"><h3>Classification</h3>
+  <p><span class="pill warn">TREAT AS HAZARDOUS</span></p>
+  <p>Chemical sludge from wastewater treatment is normally covered by the Hazardous and Other Wastes (Management &amp; Transboundary Movement) Rules, 2016. Confirm the exact Schedule I entry and run leachate (TCLP) tests before choosing a disposal route.</p>
+  <table><tr><th>Property</th><th>Typical for chemical sludge</th></tr>
+  <tr><td>Moisture, raw</td><td>95–98%</td></tr><tr><td>Cake solids after press</td><td>20–35% (Muk assumes 25%)</td></tr>
+  <tr><td>Contaminants</td><td>Metal hydroxides, residual polymer, trapped oil, phenol, sulphide</td></tr></table></div>
+</div>
+
+<h2>3 · Handling difficulties</h2>
+<div class="card"><table><tr><th>Stage</th><th>What goes wrong</th><th>Why</th><th>How Muk helps</th></tr>
+<tr><td><b>Thickening</b></td><td>Huge volume, slow settling</td><td>95–98% water; light, gelatinous Fe(OH)₃ flocs</td><td>Jar test sets coagulant and polymer dose; settleable solids tracked per load</td></tr>
+<tr><td><b>Dewatering</b></td><td>Blinded filter cloth, wet cake</td><td>Trapped oil and fine flocs hold water</td><td>Oil separated first; dewaterability (CST) test is in the lab planner</td></tr>
+<tr><td><b>Drying</b></td><td>Odour, H₂S, high energy use</td><td>Sulphide and organics release gas when heated</td><td>H₂S and sulphide checks at the gate; dry only after pressing</td></tr>
+<tr><td><b>Storage</b></td><td>Leachate, odour, space</td><td>Cake still holds moisture and residual chemicals</td><td>Bay capacity and days-left alert (section 5)</td></tr>
+<tr><td><b>Transport</b></td><td>Spills, untraceable disposal</td><td>Heavy, wet, hazardous load</td><td>Requests and delivery tracked per contractor and location</td></tr></table></div>
+
+<h2>4 · Volume reduction</h2>
+<p class="lead">How much smaller does dewatering make the sludge?</p>
+<div class="grid">
+ <div class="card"><h3>Your plant: volume at each stage (m³, log scale)</h3><canvas id="vol"></canvas><p class="note" id="volnote"></p></div>
+ <div class="card"><h3>Reduction calculator</h3>
+  <div class="row"><div><label>Raw sludge moisture (%)</label><input id="m" type="number" value="97" min="50" max="99.5" step="0.5" oninput="calc()"></div>
+  <div><label>Cake solids after dewatering (%)</label><input id="s" type="number" value="25" min="5" max="95" step="1" oninput="calc()"></div></div>
+  <div id="calcout" style="margin-top:14px"></div>
+  <p class="note">Each 1 kg of dry solids weighs 1 ÷ (1 − moisture) as raw sludge and 1 ÷ cake solids as cake.</p></div>
+</div>
+
+<h2>5 · Compliance</h2>
+<p class="lead">What are the storage and disposal risks right now?</p>
+<div class="grid">
+ <div class="card"><h3>Live storage status</h3><div id="comply"></div></div>
+ <div class="card"><h3>Disposal checklist</h3><table>
+  <tr><td>Waste category confirmed against HW Rules 2016</td><td><span class="pill warn">CONFIRM</span></td></tr>
+  <tr><td>Recipient holds valid authorisation (TSDF or co-processing)</td><td><span class="pill warn">CHECK LICENCE</span></td></tr>
+  <tr><td>Manifest issued for each movement</td><td><span class="pill warn">RECORD</span></td></tr>
+  <tr><td>Storage within the allowed period (90 days under the Rules, extendable by the State Pollution Control Board)</td><td id="stchk"></td></tr>
+  <tr><td>Leachate and odour controlled in the bay</td><td><span class="pill warn">SITE CHECK</span></td></tr>
+  <tr><td>Delivery logged per request</td><td><span class="pill ok">IN MUK</span></td></tr></table>
+  <p class="note">Items marked CONFIRM or CHECK are for the plant officer to verify. Muk does not yet store manifests.</p></div>
+</div>
+
+<h2>6 · Choosing a handling system</h2>
+<p class="lead">Scores run from 1 to 5, where 5 is best (for cost, 5 is cheapest). They are indicative judgments for a small chemical ETP, so edit them to match your plant. Move the sliders to change what matters most.</p>
+<div class="grid">
+ <div class="card"><h3>What matters most</h3>
+  <label>Technical feasibility: <span id="w1v">4</span></label><input type="range" id="w1" min="0" max="10" value="4" oninput="rank()">
+  <label>Cost: <span id="w2v">3</span></label><input type="range" id="w2" min="0" max="10" value="3" oninput="rank()">
+  <label>Environmental compliance: <span id="w3v">3</span></label><input type="range" id="w3" min="0" max="10" value="3" oninput="rank()"></div>
+ <div class="card"><h3>Recommended</h3><div id="best"></div></div>
+</div>
+<div class="card" style="margin-bottom:14px"><h3>Comparison</h3><div id="matrix"></div></div>
+
+<h2>7 · Gaps in current practice, and what Muk changes</h2>
+<div class="card"><table><tr><th>Question</th><th>Gap today</th><th>In Muk</th></tr>
+<tr><td><b>Generation</b></td><td>Sludge is estimated, not tracked per m³</td><td>Cake, dry and settled sludge per m³ (section 1)</td></tr>
+<tr><td><b>Characterisation</b></td><td>No routine data on what is in the sludge</td><td>Lab panel and jar test per load; composition estimate</td></tr>
+<tr><td><b>Handling</b></td><td>Dewatering run by experience, not data</td><td>Test planner, skip logic and a staged treatment queue</td></tr>
+<tr><td><b>Compliance</b></td><td>Storage time and recipients tracked on paper</td><td>Days-left alert, bay fill, request and delivery log</td></tr>
+<tr><td><b>Volume reduction</b></td><td>Benefit of dewatering not quantified</td><td>Before and after volumes plus a calculator</td></tr></table></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const FIREBASE={apiKey:"AIzaSyCeFqZ2VF1E1YK02_eBcwK200iSjF6zQ4I",authDomain:"comedykars.firebaseapp.com",projectId:"comedykars",storageBucket:"comedykars.firebasestorage.app",messagingSenderId:"675523820493",appId:"1:675523820493:web:f39e101544c0f973b82284"};
+const db=(firebase.initializeApp(FIREBASE),firebase.firestore());
+const $=id=>document.getElementById(id),f1=x=>(+x).toFixed(1),DAY=864e5;
+const sum=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
+const cfg=()=>JSON.parse(localStorage.getItem("bay")||'{"cap":5000,"max":90}');
+let docs=[],chart=null;
+
+db.collection("sludge").onSnapshot(s=>{docs=s.docs.map(x=>({id:x.id,...x.data(),t:new Date(x.data().at)}));live()},
+ e=>$("kpis").innerHTML=`<div class="card">Firestore error: ${e.message}</div>`);
+
+function live(){
+ const V=sum(docs,x=>x.volume_in_m3),cake=sum(docs,x=>x.cake_kg),dry=sum(docs,x=>x.dry_kg),set=sum(docs,x=>x.settled_m3);
+ const per=(a,d)=>V?(a/V).toFixed(d):"–";
+ $("kpis").innerHTML=[
+  ["Cake per m³ treated",per(cake,2)+" kg",docs.length+" batches · "+f1(cake)+" kg cake"],
+  ["Dry solids per m³",per(dry,2)+" kg",f1(dry)+" kg dry solids in total"],
+  ["Settled sludge per m³",V?(set*1000/V).toFixed(1)+" L":"–","from the jar test"],
+  ["Wastewater treated",f1(V)+" m³","received in tankers"]
+ ].map(k=>`<div class="card"><h3>${k[0]}</h3><div class="big">${k[1]}</div><div class="sub">${k[2]}</div></div>`).join("");
+
+ const c={tss:0,fe_oh3:0,oil:0,polymer:0};docs.forEach(x=>{for(const k in c)c[k]+=+(x.composition_kg||{})[k]||0});
+ const tot=c.tss+c.fe_oh3+c.oil+c.polymer,names={tss:"Suspended solids (TSS)",fe_oh3:"Fe(OH)₃ from coagulant",oil:"Oil and grease",polymer:"Polymer"};
+ $("comp").innerHTML=tot?`<table><tr><th>Component</th><th>Dry kg</th><th>Share</th></tr>${Object.keys(c).map(k=>`<tr><td>${names[k]}</td><td><b>${f1(c[k])}</b></td><td><div class="bar"><i style="width:${c[k]/tot*100}%"></i></div>${f1(c[k]/tot*100)}%</td></tr>`).join("")}</table>`:'<div class="empty">No sludge batches yet. Finish a load in the inspector.</div>';
+
+ const cakeVol=cake/1200,labels=["Wastewater received","Settled sludge","Dewatered cake"],vals=[V,set,cakeVol];
+ if(chart)chart.destroy();
+ if(V>0&&set>0&&cakeVol>0){
+  chart=new Chart($("vol"),{type:"bar",data:{labels,datasets:[{data:vals.map(v=>+v.toFixed(3)),backgroundColor:["#bbb","#777","#000"],borderRadius:8}]},options:{indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{type:"logarithmic",grid:{color:"#eee"},ticks:{color:"#000"},title:{display:true,text:"m³ (log scale)",color:"#000"}},y:{grid:{display:false},ticks:{color:"#000"}}}}});
+  $("volnote").innerHTML=`Settled sludge to cake: <b>${f1((1-cakeVol/set)*100)}%</b> smaller. Cake volume assumes a bulk density of 1.2 t/m³.`;
+ }else{$("volnote").textContent="Chart appears once batches exist.";chart=null}
+
+ const C=cfg(),stock=docs.filter(x=>!x.dispatched_at),kg=sum(stock,x=>x.cake_kg),old=stock.length?Math.min(...stock.map(x=>x.t)):null,
+  age=old?(Date.now()-old)/DAY:0,left=C.max-age,fill=kg/C.cap*100;
+ const sp=!stock.length?["ok","EMPTY"]:left<=7?["bad","URGENT"]:left<=21?["warn","SOON"]:["ok","OK"],
+  bp=fill>85?["bad","NEARLY FULL"]:fill>60?["warn","FILLING"]:["ok","OK"];
+ $("comply").innerHTML=`<table><tr><td>Cake in storage</td><td><b>${f1(kg)} kg</b> in ${stock.length} batches</td><td></td></tr>
+  <tr><td>Bay fill</td><td><b>${f1(fill)}%</b> of ${f1(C.cap)} kg</td><td><span class="pill ${bp[0]}">${bp[1]}</span></td></tr>
+  <tr><td>Oldest batch</td><td>${old?"<b>"+f1(age)+" days</b> old":"–"}</td><td></td></tr>
+  <tr><td>Time left before limit (${C.max} d)</td><td><b>${stock.length?f1(Math.max(0,left))+" days":"–"}</b></td><td><span class="pill ${sp[0]}">${sp[1]}</span></td></tr></table>`;
+ $("stchk").innerHTML=`<span class="pill ${sp[0]}">${sp[1]}</span>`;
+}
+
+function calc(){
+ const m=+$("m").value/100,s=+$("s").value/100;
+ if(!(m>0&&m<1&&s>0&&s<=1)){$("calcout").innerHTML='<span class="note">Enter valid percentages.</span>';return}
+ const raw=1/(1-m),cake=1/s,red=1-cake/raw;
+ $("calcout").innerHTML=`<div class="big">${f1(red*100)}% less</div><div class="sub">Per 1 kg dry solids: ${f1(raw)} kg raw sludge becomes ${f1(cake)} kg cake</div>`+(red<0?'<p class="note">Cake solids must be higher than raw solids to reduce volume.</p>':"");
+}
+
+// Scores: [feasibility, cost (5 = cheapest), compliance]. Indicative, edit for your plant.
+const OPTS=[
+ {n:"Thickener + plate filter press, authorised TSDF",s:[5,3,4],note:"Dry cake (about 25–35%), proven for chemical sludge"},
+ {n:"Thickener + centrifuge, authorised TSDF",s:[4,2,4],note:"Compact and enclosed, but high power and maintenance cost"},
+ {n:"Belt filter press, authorised TSDF",s:[3,3,3],note:"Wetter cake, open operation, more odour"},
+ {n:"Sludge drying beds on site",s:[2,4,2],note:"Cheap but needs land, depends on weather, risk of leachate"},
+ {n:"Filter press + solar drying, cement-kiln co-processing",s:[3,3,5],note:"Best disposal route, but needs kiln acceptance and drying space"},
+ {n:"No dewatering, haul raw sludge (status quo)",s:[5,1,1],note:"Moves 95–98% water, highest haulage cost, highest spill risk"}];
+function rank(){
+ const w=[1,2,3].map(i=>+$("w"+i).value);[1,2,3].forEach((i,k)=>$("w"+i+"v").textContent=w[k]);
+ const tw=w[0]+w[1]+w[2];
+ if(!tw){$("matrix").innerHTML='<div class="empty">Set at least one weight above zero.</div>';$("best").innerHTML="";return}
+ const r=OPTS.map(o=>({...o,score:(o.s[0]*w[0]+o.s[1]*w[1]+o.s[2]*w[2])/tw})).sort((a,b)=>b.score-a.score);
+ $("best").innerHTML=`<div class="big" style="font-size:20px">${r[0].n}</div><div class="sub">Weighted score ${r[0].score.toFixed(2)} of 5. ${r[0].note}.</div>`;
+ $("matrix").innerHTML=`<table><tr><th>System</th><th>Feasibility</th><th>Cost</th><th>Compliance</th><th>Weighted score</th></tr>${r.map((o,i)=>`<tr class="${i?"":"best"}"><td><b>${o.n}</b><br><small>${o.note}</small></td><td>${o.s[0]}</td><td>${o.s[1]}</td><td>${o.s[2]}</td><td><b>${o.score.toFixed(2)}</b><div class="bar"><i style="width:${o.score/5*100}%"></i></div></td></tr>`).join("")}</table>`;
+}
+calc();rank();
+</script></body></html>

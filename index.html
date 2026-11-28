@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muk · Home</title>
+<script>
+// Intro animation plays once per browser session. Add ?intro to the URL to replay it.
+try{if(location.search.includes("intro"))sessionStorage.removeItem("muk_intro");if(sessionStorage.getItem("muk_intro"))document.documentElement.classList.add("seen")}catch(e){}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fafafa;color:#000;font:400 14px Montserrat,system-ui,sans-serif}
+b,h1,h2,h3,button{font-weight:700}
+nav{display:flex;gap:8px;padding:14px 24px;background:#fff;border-bottom:1.5px solid #e5e5e5;align-items:center;flex-wrap:wrap}
+nav b{margin-right:12px;font-size:16px}nav a{padding:7px 16px;border-radius:99px;color:#000;text-decoration:none;border:1.5px solid #e5e5e5}nav a.on{background:#000;color:#fff;border-color:#000}
+main{padding:28px 24px 60px;max-width:1200px;margin:auto}
+.hi{font-size:clamp(30px,6vw,54px);font-weight:800;line-height:1.05;margin:0 0 10px;letter-spacing:-.02em}
+.chip{display:inline-block;border:1.5px solid #000;border-radius:99px;padding:6px 14px;font-weight:600;margin:0 8px 8px 0}
+.chip.dk{background:#000;color:#fff}
+h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:26px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.card{background:#fff;border:1.5px solid #e5e5e5;border-radius:20px;padding:18px}
+.card h3{margin:0 0 10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.big{font-size:34px;font-weight:800;line-height:1.1}.sub{opacity:.6;margin-top:4px;font-size:13px}
+.pill{padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;display:inline-block;background:#fbbf24}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.links a{display:block;padding:14px;border:1.5px solid #000;border-radius:16px;color:#000;text-decoration:none;font-weight:700;background:#fff}
+.links a:hover{background:#000;color:#fff}
+#map{height:320px;border-radius:14px}
+
+/* one-time intro */
+#intro{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 30%,#0b2a3b,#050b12);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e6faff;transition:opacity .6s}
+#intro.out{opacity:0;pointer-events:none}
+.seen #intro{display:none}
+.orb{position:relative;width:170px;height:170px;border-radius:50%;border:2px solid rgba(34,211,238,.45);overflow:hidden;background:#06131c}
+.sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(34,211,238,.45),rgba(14,165,233,.12) 70deg,transparent 160deg);animation:spin 3s linear infinite}
+.fill{position:absolute;left:0;right:0;bottom:0;height:20%;background:linear-gradient(rgba(34,211,238,.6),rgba(29,78,216,.8));transition:height .2s}
+.pct{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;font-weight:800;text-shadow:0 2px 8px #000}
+.ptrack{width:260px;height:6px;background:#12303f;border-radius:9px;margin-top:26px;overflow:hidden}.ptrack i{display:block;height:100%;width:0;background:#22d3ee}
+#intro h1{font-size:22px;margin:26px 0 4px}#intro p{margin:0;opacity:.7}
+#skip{margin-top:22px;background:none;border:1.5px solid rgba(255,255,255,.35);color:#e6faff;border-radius:99px;padding:8px 18px;cursor:pointer;font:inherit;font-weight:600}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sweep{animation:none}}
+</style></head><body>
+
+<div id="intro"><div class="orb"><div class="sweep"></div><div class="fill" id="ifill"></div><div class="pct" id="ipct">0%</div></div>
+ <h1>Starting Muk</h1><p id="istep">Connecting to the plant…</p><div class="ptrack"><i id="ibar"></i></div><button id="skip">Skip</button></div>
+
+<nav><b>ETP</b><a href="index.html" class="on">Home</a><a href="inspector.html">Inspector</a><a href="water.html">Water</a><a href="sludge.html">Sludge</a><a href="location.html">Locations</a><a href="request.html">Requests</a><a href="analysis.html">Analysis</a><a href="disposal.html">Disposal</a></nav>
+<main>
+ <div class="hi" id="hi">Welcome, Dheeraj</div>
+ <span class="chip dk">Industry</span><span class="chip" id="area"></span><span class="chip" id="clock"></span>
+
+ <h2>Temperature</h2>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+  <div class="card"><h3>Outside the plant</h3><div class="big" id="t_out">–</div><div class="sub" id="t_out2">Live weather for the plant location</div></div>
+  <div class="card"><h3>Effluent, latest load</h3><div class="big" id="t_eff">–</div><div class="sub">Gate reading from the latest tanker</div></div>
+  <div class="card"><h3>Inside the plant</h3><div class="big" id="t_in">–</div><div class="sub"><span class="pill">DEMO SENSOR</span> simulated, no sensor connected</div></div>
+ </div>
+
+ <h2>Plant today</h2>
+ <div class="kpis" id="kpis"></div>
+
+ <h2>Where the plant is</h2>
+ <div class="card"><div id="map"></div></div>
+
+ <h2>Go to</h2>
+ <div class="links"><a href="inspector.html">Inspect a load</a><a href="sludge.html">Sludge stock</a><a href="water.html">Treated water</a><a href="disposal.html">Book disposal</a><a href="request.html">Requests</a><a href="analysis.html">Analysis</a></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// Edit these for your plant. Coordinates are approximate.
+const USER="Dheeraj",PLANT={name:"Muk ETP",type:"Seafood processing effluent plant",area:"Baikampady Industrial Area, Mangaluru",lat:12.95,lng:74.82};
+const FIREBASE={apiKey:"AIzaSyCeFqZ2VF1E1YK02_eBcwK200iSjF6zQ4I",authDomain:"comedykars.firebaseapp.com",projectId:"comedykars",storageBucket:"comedykars.firebasestorage.app",messagingSenderId:"675523820493",appId:"1:675523820493:web:f39e101544c0f973b82284"};
+const $=id=>document.getElementById(id),f1=x=>(+x).toFixed(1),sum=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
+
+// greeting and clock
+const hr=new Date().getHours();$("hi").textContent=(hr<12?"Good morning":hr<17?"Good afternoon":"Good evening")+", "+USER;
+document.title="Muk · Welcome "+USER;$("area").textContent=PLANT.area;
+const tick=()=>$("clock").textContent=new Date().toLocaleString([],{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});tick();setInterval(tick,30000);
+
+// map: the plant inside its industrial area
+const map=L.map("map",{scrollWheelZoom:false}).setView([PLANT.lat,PLANT.lng],14);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap",maxZoom:19}).addTo(map);
+L.circle([PLANT.lat,PLANT.lng],{radius:700,color:"#000",weight:1.5,fillColor:"#fbbf24",fillOpacity:.25}).addTo(map).bindTooltip("Industrial area",{permanent:true,direction:"top",offset:[0,-60]});
+L.marker([PLANT.lat,PLANT.lng]).addTo(map).bindPopup("<b>"+PLANT.name+"</b><br>"+PLANT.type+"<br>"+PLANT.area);
+
+// outside temperature (live, no key needed)
+async function weather(){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${PLANT.lat}&longitude=${PLANT.lng}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&timezone=auto`),c=(await r.json()).current;
+ $("t_out").textContent=f1(c.temperature_2m)+" °C";$("t_out2").textContent="Humidity "+c.relative_humidity_2m+"% · wind "+f1(c.wind_speed_10m)+" km/h"}catch(e){$("t_out2").textContent="Weather unavailable right now"}}
+weather();setInterval(weather,6e5);
+
+// simulated plant-floor sensor (demo)
+let inT=33;const sim=()=>{inT=Math.min(37,Math.max(30,inT+(Math.random()-.5)*.6));$("t_in").textContent=f1(inT)+" °C"};sim();setInterval(sim,3000);
+
+// live plant stats
+const db=(firebase.initializeApp(FIREBASE),firebase.firestore());
+const S={loads:[],sludge:[],water:[],reqs:[]};
+function stats(){
+ const last=[...S.loads].sort((a,b)=>(b.timestamp||"")<(a.timestamp||"")?-1:1)[0],t=last?.gate_screen?.temp_C;
+ $("t_eff").textContent=t!=null?f1(t)+" °C":"–";
+ const stock=sum(S.sludge.filter(x=>!x.dispatched_at),x=>x.cake_kg);
+ $("kpis").innerHTML=[["Loads received",S.loads.length,"tankers logged"],["Sludge cake in stock",f1(stock)+" kg","waiting for disposal"],
+  ["Treated water recovered",f1(sum(S.water,x=>x.recovered_m3))+" m³","all time, before final polishing"],["Pending requests",S.reqs.filter(r=>r.status==="pending").length,"water and sludge"]]
+  .map(k=>`<div class="card"><h3>${k[0]}</h3><div class="big">${k[1]}</div><div class="sub">${k[2]}</div></div>`).join("")}
+[["loads","loads"],["sludge","sludge"],["water","water"],["requests","reqs"]].forEach(([c,k])=>db.collection(c).onSnapshot(s=>{S[k]=s.docs.map(x=>x.data());stats()},()=>{}));
+stats();
+
+// intro: plays once per session, then the home page is shown (no redirect)
+(function(){const el=$("intro");if(document.documentElement.classList.contains("seen"))return;
+ const T=3200,t0=Date.now(),steps=["Connecting to the plant…","Loading sludge and water records…","Ready"];let over=false;
+ function done(){if(over)return;over=true;clearInterval(iv);try{sessionStorage.setItem("muk_intro","1")}catch(e){}
+  el.classList.add("out");setTimeout(()=>{el.style.display="none";map.invalidateSize()},650)}
+ const iv=setInterval(()=>{const p=Math.min(100,(Date.now()-t0)/T*100);$("ipct").textContent=Math.round(p)+"%";$("ibar").style.width=p+"%";
+  $("ifill").style.height=Math.max(20,p*.92)+"%";$("istep").textContent=steps[p<40?0:p<85?1:2];if(p>=100)done()},50);
+ $("skip").onclick=done})();
+</script></body></html>

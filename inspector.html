@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Load Inspector</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--card:#fff;--line:#e5e5e5;--tx:#000;--mut:#000;--ok:#22c55e;--warn:#fbbf24;--bad:#ef4444}
+*{box-sizing:border-box}
+body{margin:0;background:#fafafa;color:#000;font:400 14px "Google Sans Flex","Google Sans","Product Sans",Nunito,system-ui,sans-serif;font-variation-settings:"ROND" 100;display:flex;height:100vh}
+b,h2,h3,th,.pill,button,.kv span:nth-child(odd){font-weight:700}
+aside{width:230px;border-right:1px solid var(--line);overflow:auto;padding:12px;flex-shrink:0;background:#fff}
+aside h2{font-size:12px;letter-spacing:.15em;margin:6px 4px 12px}
+.tab{padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;margin-bottom:8px;cursor:pointer;background:#fff}
+.tab:hover{border-color:#000}.tab.on{border-color:#000;background:#f1f1f1;font-weight:700}.tab small{display:block;margin-top:2px;font-weight:400;opacity:.65}
+main{flex:1;overflow:auto;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:18px}
+.card h3{margin:0 0 12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+.pill{padding:3px 10px;border-radius:99px;font-size:11px;color:#000;display:inline-block}
+.ok{background:var(--ok)}.warn{background:var(--warn)}.bad{background:var(--bad)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 14px}
+select,input[type=range],textarea,button{font:inherit;font-variation-settings:"ROND" 100}
+select,textarea{background:#fff;color:#000;border:1.5px solid #000;border-radius:12px;padding:9px;width:100%}
+input[type=range]{accent-color:#000}
+button{background:#000;color:#fff;border:0;border-radius:99px;padding:10px 18px;cursor:pointer}button.g{background:#eee;color:#000}
+.bar{height:4px;background:var(--line);overflow:hidden;border-radius:4px;position:relative}
+.bar::after{content:"";position:absolute;height:100%;width:35%;background:#000;border-radius:4px;animation:mv 1.1s ease-in-out infinite}
+@keyframes mv{0%{left:-35%}100%{left:100%}}
+.ai li{margin-bottom:6px}.mut{color:#000;opacity:.6}
+.q{padding:12px;border:1.5px solid var(--line);border-radius:14px;margin-bottom:8px;background:#fff}.q[draggable=true]{cursor:grab}.q button{padding:7px 14px;font-size:12px;margin:8px 6px 0 0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#000;color:#fff;padding:10px 18px;border-radius:99px;z-index:20;font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9}.ov.on{display:flex}.mc{background:#fff;border-radius:24px;padding:24px;width:min(540px,92vw);max-height:86vh;overflow:auto}
+.zone{min-height:30px;border-radius:12px}.zone.over{background:#f1f1f1}
+canvas{max-height:300px}
+.ti{vertical-align:-2px}h3 .ti{margin-right:6px;font-size:15px}button .ti{margin-right:4px}
+.hero{display:flex;gap:16px;align-items:center;border-radius:20px;padding:16px 20px;margin-bottom:12px;border:1.5px solid}.hero .ti{font-size:36px;margin:0}
+.hero.ok{background:#f0fdf4;border-color:#22c55e}.hero.warn{background:#fffbeb;border-color:#fbbf24}.hero.bad{background:#fef2f2;border-color:#ef4444}
+.steps{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.step{flex:1;min-width:190px;border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;background:#fff;display:flex;gap:10px;align-items:center}
+.step.done{border-color:#22c55e;background:#f0fdf4}.step.cur{border-color:#000}.step .n{width:26px;height:26px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;font-weight:700;flex-shrink:0}.step.done .n{background:#22c55e}
+.trow,.att{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.ticon{width:38px;height:38px;border-radius:12px;background:#f1f1f1;display:grid;place-items:center;font-size:20px;flex-shrink:0}.ticon .ti{margin:0;font-size:20px}
+.p-needed{background:#000;color:#fff}.p-recommended{background:var(--warn)}.p-done{background:var(--ok)}.p-skip{background:#e5e5e5}
+.chip{display:inline-flex;gap:5px;align-items:center;border:1.5px solid #000;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;margin:4px 6px 0 0;cursor:pointer;background:#fff}
+.grp{font-size:11px;letter-spacing:.12em;font-weight:700;margin:16px 0 0;opacity:.6}.trow.flash{background:#fffbeb}
+.trow button{padding:7px 14px;font-size:12px;margin-left:6px}
+</style><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+</head><body>
+<aside><div style="display:flex;gap:6px;margin-bottom:12px"><a href="water.html" class="tab" style="flex:1;text-align:center;margin:0;color:#000;text-decoration:none"><i class="ti ti-droplet"></i> Water</a><a href="sludge.html" class="tab" style="flex:1;text-align:center;margin:0;color:#000;text-decoration:none"><i class="ti ti-bucket"></i> Sludge</a><a href="anal.html" class="tab" style="display:block;text-align:center;color:#000;text-decoration:none"><i class="ti ti-chart-bar"></i> Analysis</a></div><h2><i class="ti ti-truck"></i> INCOMING LOADS</h2><div id="tabs"></div><div class="tab" onclick="seed()" style="text-align:center;border-style:dashed"><i class="ti ti-plus"></i> Seed sample load</div><div class="tab" id="qtab" onclick="show('queue')"><i class="ti ti-list-check"></i> Dispatch queue<small id="qn"></small></div></aside>
+<main id="main"><div class="bar"></div></main><div class="ov" id="ov" onclick="if(event.target===this)closeM()"><div class="mc" id="mc"></div></div>
+<a href="tanker.html"><button>TANKER</button></a>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const FIREBASE={apiKey:"AIzaSyCeFqZ2VF1E1YK02_eBcwK200iSjF6zQ4I",authDomain:"comedykars.firebaseapp.com",projectId:"comedykars",storageBucket:"comedykars.firebasestorage.app",messagingSenderId:"675523820493",appId:"1:675523820493:web:f39e101544c0f973b82284"};
+const GROQ_KEY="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"; // move to a backend before sharing this file
+const GROQ_MODEL="openai/gpt-oss-120b";
+const SECTIONS=["Equalisation tank","Oil & grease separator","Chemical treatment (coag/floc)","Biological treatment","Sludge handling","Hold for re-test","Reject / return"];
+// Acceptance ranges (placeholders: edit to your CETP consent limits)
+const P=[
+ ["pH",["gate_screen","pH"],5.5,9,""],["EC",["gate_screen","ec_uScm"],null,3000,"µS/cm"],["Temp",["gate_screen","temp_C"],null,40,"°C"],
+ ["Settleable solids",["gate_screen","settleable_solids_mL_L"],null,10,"mL/L"],["H₂S",["gate_screen","h2s_ppm"],null,5,"ppm"],
+ ["VOC",["gate_screen","voc_ppm"],null,10,"ppm"],["LEL",["gate_screen","lel_pct"],null,10,"%"],
+ ["COD",["lab","cod"],null,2000,"mg/L"],["BOD",["lab","bod"],null,500,"mg/L"],["TSS",["lab","tss"],null,600,"mg/L"],
+ ["TDS",["lab","tds"],null,2100,"mg/L"],["Oil & grease",["lab","oil_grease"],null,20,"mg/L"],["Sulphide",["lab","sulphide"],null,2,"mg/L"],
+ ["Ammonia-N",["lab","ammonia_N"],null,50,"mg/L"],["Phenol",["lab","phenol"],null,1,"mg/L"],
+ ["Zn",["lab","metals","Zn"],null,5,"mg/L"],["Cr",["lab","metals","Cr"],null,2,"mg/L"],["Ni",["lab","metals","Ni"],null,3,"mg/L"],["Pb",["lab","metals","Pb"],null,.1,"mg/L"]];
+const get=(o,p)=>p.reduce((a,k)=>a?.[k],o);
+function status(v,mn,mx){if(v==null)return["warn",0];const lo=mn!=null&&v<mn,hi=v>mx;if(!lo&&!hi)return["ok",v/mx];const r=hi?v/mx:mn/Math.max(v,.01);return[r>1.5?"bad":"warn",v/mx]}
+function checks(d){const r=P.map(([n,p,mn,mx,u])=>{const v=get(d,p),[s,ratio]=status(v,mn,mx);return{n,v,rng:(mn!=null?mn+" – ":"≤ ")+mx+" "+u,s,ratio,u}});
+ const g=d.gate_screen||{},w=d.weighbridge||{};
+ const dens=w.net_kg/(d.declared.volume_m3*1000);r.push({n:"Density (net kg ÷ declared m³)",v:+dens.toFixed(3),rng:"0.99 – 1.03 kg/L",s:dens>1.06||dens<.97?"bad":dens>1.03?"warn":"ok",ratio:0});
+ r.push({n:"Odour",v:g.odour,rng:"none / mild",s:g.odour==="strong"?"warn":"ok"});
+ r.push({n:"Visible oil",v:g.oil_visible?"yes":"no",rng:"no",s:g.oil_visible?"warn":"ok"});
+ r.push({n:"Weighbridge net check",v:(w.gross_kg-w.tare_kg)+" kg",rng:"= "+w.net_kg,s:w.gross_kg-w.tare_kg===w.net_kg?"ok":"bad"});
+ const ld=Date.now()-new Date(d.declared.last_lab_report);r.push({n:"Lab report age",v:Math.round(ld/864e5)+" d",rng:"≤ 30 d",s:ld/864e5>30?"warn":"ok"});
+ return r}
+// Sludge estimate: edit formulas here
+function sludge(d,noChem){const V=d.declared.volume_m3,j=d.jar_test;
+ const tssKg=V*d.lab.tss*0.85/1000;                         // 85% TSS removal assumed
+ const feKg=noChem?0:V*j.dose_mg_L*0.659/1000;              // FeCl3 -> Fe(OH)3 (106.87/162.2)
+ const polyKg=noChem?0:V*j.polymer_mg_L/1000;
+ const oilKg=V*(d.lab.oil_grease*0.1*0.5)/1000;             // only the ~10% oil that passes the separator, half removed in coag/floc             // 90% oil recovered
+ const dry=tssKg+feKg+polyKg+oilKg;
+ const settled=noChem?dry/30:V*j.sludge_30min_mL_L/1000;    // jar test, or 3% solids if no chemicals
+ const cake=dry/0.25,water=V-cake/1000;                     // press cake at 25% solids
+ return{settled,tssKg,feKg,polyKg,oilKg,dry,cake,water,pct:water/V*100}}
+
+const db=(firebase.initializeApp(FIREBASE),firebase.firestore());
+let loads=[],cur=null,charts=[];
+db.collection("loads").onSnapshot(s=>{loads=s.docs.map(x=>({_ref:x.ref,id:x.id,...x.data()})).sort((a,b)=>(a.timestamp||"")<(b.timestamp||"")?1:-1);
+ if(!cur||(cur!=="queue"&&!loads.find(l=>l.id===cur)))cur=loads[0]?.id||"queue";renderTabs();render()},
+ e=>document.getElementById("main").innerHTML=`<div class="card">Firestore error: ${e.message}<br><span class="mut">Check your security rules allow read/write on loads/.</span></div>`);
+function renderTabs(){document.getElementById("tabs").innerHTML=loads.map((l,i)=>`<div class="tab ${cur===l.id?"on":""}" onclick="show('${l.id}')"><i class="ti ti-truck-delivery"></i> Load ${i+1} · ${l.load_id||l.id}<small>${l.vehicle_no||""} ${l.dispatch?"· → "+l.dispatch.section:""}</small></div>`).join("");
+ document.getElementById("qtab").className="tab"+(cur==="queue"?" on":"");document.getElementById("qn").textContent=loads.filter(l=>l.dispatch).length+" dispatched"}
+async function seed(){const n=loads.length+1;await db.collection("loads").add({load_id:"TK-2026-1127-"+String(n).padStart(3,"0"),timestamp:new Date().toISOString(),vehicle_no:"KA-19-XXXX",transporter_auth_no:"TR-0231",
+ source:{industry_id:"IND-017",type:"seafood_processing",consent_no:"KSPCB-XXXX"},declared:{volume_m3:19,process:"fish washing + brine",known_chemicals:["sodium hypochlorite","caustic"],last_lab_report:"2026-10-30"},
+ weighbridge:{gross_kg:32230,tare_kg:11660,net_kg:20570},gate_screen:{pH:9.2,ec_uScm:9800,temp_C:31,colour:"brownish",odour:"strong",oil_visible:true,settleable_solids_mL_L:45,h2s_ppm:8,voc_ppm:12,lel_pct:0,flash_point_C:100,flammable:false},
+ lab:{cod:12000,bod:2100,tss:1300,tds:6500,oil_grease:420,sulphide:12,ammonia_N:180,phenol:.2,metals:{Zn:.4,Cr:.05,Ni:.02,Pb:.01}},jar_test:{coagulant:"ferric chloride",dose_mg_L:150,optimum_pH:7,polymer_mg_L:1.5,sludge_30min_mL_L:60}})}
+function show(id){cur=id;renderTabs();render()}
+function render(){charts.forEach(c=>c.destroy());charts=[];cur==="queue"?renderQueue():renderLoad(loads.find(l=>l.id===cur))}
+const el=document.getElementById("main");
+
+function renderLoad(d){if(!d){el.innerHTML="<div class='card'>No loads yet. Click <b>+ Seed sample load</b> in the sidebar.</div>";return}
+ const c=checks(d),s=sludge(d),bf=biofilter(d),plan=planTests(d),need=plan.filter(t=>t.st==="needed"),pend=need.filter(t=>!t.rec),f=x=>x.toFixed(1),bad=c.filter(x=>x.s==="bad").length,warn=c.filter(x=>x.s==="warn").length;
+ const verdict=bad?["bad","Critical – "+bad+" failing"]:warn?["warn","Review – "+warn+" flagged"]:["ok","All normal"];
+ el.innerHTML=`
+ <div class="hero ${verdict[0]}">${ic(bad?"alert-octagon":warn?"alert-triangle":"circle-check")}<div><b style="font-size:17px">${bad?"Critical load: handle with care":warn?"Review needed before treatment":"Looks good: all readings are normal"}</b><br>${bad+warn} of ${c.length} checks need attention · ${need.length} test${need.length===1?"":"s"} needed${pend.length?" ("+pend.length+" not ordered yet)":""}</div></div>
+ <div class="steps"><div class="step done"><span class="n">1</span><div><b>Review readings</b><br><small>Charts and flagged items below</small></div></div>
+  <div class="step ${pend.length?"cur":"done"}"><span class="n">2</span><div><b>Run needed tests</b><br><small>${need.length-pend.length} of ${need.length} ordered</small></div></div>
+  <div class="step ${d.dispatch?"done":pend.length?"":"cur"}"><span class="n">3</span><div><b>Send to treatment</b><br><small>${d.dispatch?d.dispatch.section:"Choose a section"}</small></div></div></div>
+ <div class="grid">
+  <div class="card"><h3>${ic("chart-bar")}Parameters as % of limit</h3><canvas id="c1"></canvas></div>
+  <div class="card"><h3>${ic("chart-donut")}Sludge composition (dry kg)</h3><canvas id="c2"></canvas></div>
+ </div>
+ ${attCard(c,plan)}
+ ${plannerHTML(d,plan,pend)}
+ <div class="grid">
+  <div class="card"><h3>${ic("truck")}Load ${d.load_id||d.id}</h3><div class="kv"><span>Vehicle</span><span>${d.vehicle_no}</span><span>Transporter</span><span>${d.transporter_auth_no}</span>
+   <span>Source</span><span>${d.source.industry_id} · ${d.source.type}</span><span>Process</span><span>${d.declared.process}</span>
+   <span>Declared</span><span>${d.declared.volume_m3} m³ · ${d.declared.known_chemicals.join(", ")}</span>
+   <span>Net weight</span><span>${d.weighbridge.net_kg} kg</span><span>Verdict</span><span><span class="pill ${verdict[0]}">${verdict[1]}</span></span></div></div>
+  <div class="card"><h3>${ic("send")}Send to treatment</h3>
+   <select id="sec">${SECTIONS.map(x=>`<option ${d.dispatch?.section===x?"selected":""}>${x}</option>`).join("")}</select>
+   <p style="margin:12px 0 4px">Priority: <b id="pv">${d.dispatch?.priority||3}</b> / 5 <small class="mut">(5 = most urgent)</small></p>
+   <input type="range" id="pr" min="1" max="5" value="${d.dispatch?.priority||3}" style="width:100%" oninput="pv.textContent=this.value">
+   <textarea id="nt" rows="2" placeholder="Inspector note (optional)" style="margin:10px 0">${d.dispatch?.note||""}</textarea>
+   <button onclick="dispatch('${d.id}')">${ic("send")}${d.dispatch?"Update dispatch":"Send to section"}</button></div>
+ </div>
+ <div class="grid">
+  <div class="card"><h3>${ic("list-details")}All readings vs normal range</h3><table><tr><th>Parameter</th><th>Value</th><th>Normal</th><th></th></tr>
+  ${c.map(x=>{const i=INFO[x.n]||["info-circle",""];return`<tr><td>${ic(i[0])} <b>${x.n}</b><br><small class="mut">${i[1]}</small></td><td><b>${x.v??"–"}</b> ${x.u||""}</td><td>${x.rng}</td><td><span class="pill ${x.s}">${ic(x.s==="ok"?"check":x.s==="warn"?"alert-triangle":"alert-octagon")} ${x.s==="ok"?"NORMAL":x.s==="warn"?"HIGH":"CRITICAL"}</span></td></tr>`}).join("")}</table></div>
+  <div class="card"><h3>${ic("recycle")}Estimated sludge collection</h3><div class="kv">
+   <span>Settled sludge (jar test)</span><span>${s.settled.toFixed(2)} m³</span><span>TSS solids</span><span>${f(s.tssKg)} kg</span>
+   <span>Fe(OH)₃ from coagulant</span><span>${f(s.feKg)} kg</span><span>Polymer</span><span>${s.polyKg.toFixed(2)} kg</span><span>Oil/grease</span><span>${f(s.oilKg)} kg</span>
+   <span>Total dry solids</span><span><b>${f(s.dry)} kg</b></span><span>Press cake @25% solids</span><span><b>${f(s.cake)} kg</b></span>
+   <span>Water recoverable</span><span><b>${s.water.toFixed(2)} m³ (${f(s.pct)}%)</b></span></div></div>
+ </div>
+ <div class="card" style="margin-bottom:14px"><h3>${ic("leaf")}Organic sludge as biofilter media?</h3>
+  <p><span class="pill ${bf.ok?"ok":"warn"}">${bf.ok?"SUITABLE":"NOT AS-IS"}</span> ${bf.msg}</p>
+  <table><tr><th>Criterion</th><th>Value</th><th>Needed</th><th></th></tr>${bf.checks.map(x=>`<tr><td>${x.n}</td><td><b>${x.v}</b></td><td>${x.r}</td><td><span class="pill ${x.p?"ok":"warn"}">${x.p?"PASS":"FAIL"}</span></td></tr>`).join("")}</table></div>
+ <div class="card ai"><h3>${ic("sparkles")}AI treatment &amp; water recovery plan</h3><div id="ai"></div></div>`;
+ const m=c.filter(x=>x.ratio>0&&x.rng.startsWith("≤"));
+ charts.push(new Chart(c1,{type:"bar",data:{labels:m.map(x=>x.n),datasets:[{data:m.map(x=>+(x.ratio*100).toFixed(1)),backgroundColor:m.map(x=>({ok:"#22c55e",warn:"#fbbf24",bad:"#ef4444"})[x.s])}]},
+  options:{indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{grid:{color:"#eee"},ticks:{color:"#000"},title:{display:true,text:"% of limit (100 = at limit)",color:"#000"}},y:{ticks:{color:"#000"},grid:{display:false}}}}}));
+ charts.push(new Chart(c2,{type:"doughnut",data:{labels:["TSS","Fe(OH)₃","Oil","Polymer"],datasets:[{data:[s.tssKg,s.feKg,s.oilKg,s.polyKg],backgroundColor:["#000","#777","#fbbf24","#ccc"],borderColor:"#fff"}]},options:{plugins:{legend:{labels:{color:"#000"}}}}}));
+ loadAI(d,c,s)}
+
+async function dispatch(id){const l=loads.find(x=>x.id===id),d=l.dispatch;
+ if(d&&d.state==="processing")return askModal("loader","This load is being processed","Wait until the process finishes.",[{t:"OK"}]);
+ const v={section:sec.value,priority:+pr.value,note:nt.value};
+ const go=async()=>{if(d){const ch=d.section!==v.section;await l._ref.update({"dispatch.section":v.section,"dispatch.priority":v.priority,"dispatch.note":v.note,...(ch?{"dispatch.state":"waiting"}:{})});toast("Dispatch updated");return}
+  const n=loads.filter(x=>x.dispatch).length;await l._ref.update({status:"dispatched",dispatch:{...v,order:n,state:"waiting",at:iso()}});toast("Sent to "+v.section)};
+ const pend=d?[]:planTests(l).filter(t=>t.st==="needed"&&!t.rec);
+ if(pend.length)return askModal("alert-triangle","Needed tests are not ordered yet",`<p>${pend.length} test${pend.length>1?"s are":" is"} marked <b>needed</b> for this load:</p><ul>${pend.map(t=>`<li>${t.name}</li>`).join("")}</ul>`,[{t:"Go back and order them"},{t:"Send anyway",c:"g",fn:go}]);
+ go()}
+async function loadAI(d,c,s){const box=document.getElementById("ai");
+ const key="grq:"+d.id+":"+btoa(JSON.stringify([d.lab,d.gate_screen,d.jar_test,d.declared])).slice(-40);
+ const cached=localStorage.getItem(key);if(cached){paint(JSON.parse(cached),true);return}
+ box.innerHTML='<div class="bar"></div><p>Analysing waste profile…</p>';
+ const flagged=c.filter(x=>x.s!=="ok").map(x=>`${x.n}=${x.v} (normal ${x.rng})`).join("; ");
+ const prompt=`Industrial effluent tanker received at a CETP. Source: ${d.source.type}, process: ${d.declared.process}, chemicals: ${d.declared.known_chemicals.join(", ")}. Volume ${d.declared.volume_m3} m3.
+Flagged: ${flagged}. Jar test: ${JSON.stringify(d.jar_test)}. Estimated dry solids ${s.dry.toFixed(1)} kg, cake ${s.cake.toFixed(0)} kg.
+Return ONLY JSON: {"summary":str,"hazards":[str],"treatment_steps":[str ordered],"water_recovery":{"expected_pct":number,"technologies":[str],"reuse":str},"sludge_disposal":str,"recommended_section":str}. Keep each item under 30 words.`;
+ try{const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+GROQ_KEY},
+  body:JSON.stringify({model:GROQ_MODEL,temperature:.2,reasoning_effort:"low",response_format:{type:"json_object"},messages:[{role:"system",content:"You are a wastewater treatment engineer. Reply with JSON only."},{role:"user",content:prompt}]})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);const o=JSON.parse(j.choices[0].message.content.match(/\{[\s\S]*\}/)[0]);localStorage.setItem(key,JSON.stringify(o));paint(o,false)}
+ catch(e){box.innerHTML=`<p style="color:var(--bad)">AI failed: ${e.message}</p><button class="g" onclick="loadAI(...window._a)">Retry</button>`;window._a=[d,c,s]}
+ function paint(o,fromCache){const L=a=>"<ul>"+(a||[]).map(x=>`<li>${x}</li>`).join("")+"</ul>";const w=o.water_recovery||{};
+  box.innerHTML=`<p>${o.summary}</p><b>Hazards</b>${L(o.hazards)}<b>Treatment steps</b><ol>${(o.treatment_steps||[]).map(x=>`<li>${x}</li>`).join("")}</ol>
+  <b>Water recovery: ~${w.expected_pct}%</b>${L(w.technologies)}<p>Reuse: ${w.reuse}</p><p><b>Sludge:</b> ${o.sludge_disposal}</p><p><b>Suggested section:</b> ${o.recommended_section}</p>
+  <p class="mut">${fromCache?"Loaded from local cache · ":""}<a href="#" style="color:#000;font-weight:700" onclick="localStorage.removeItem('${key}');loadAI(window._a[0],window._a[1],window._a[2]);return false">regenerate</a></p>`;window._a=[d,c,s]}}
+
+// ---- Processing pipeline ----
+const FV=firebase.firestore.FieldValue,SECS=10;
+const PROC={
+"Equalisation tank":{primary:"tss",label:"TSS",rem:{tss:10,cod:5,bod:5},next:"Oil & grease separator",step:"Skim and separate free oil from the homogenised flow."},
+"Oil & grease separator":{primary:"oil_grease",label:"Oil & grease",rem:{oil_grease:90,cod:10,bod:5,tss:10},next:"Chemical treatment (coag/floc)",step:"Dose coagulant and polymer as per the jar test, then settle."},
+"Chemical treatment (coag/floc)":{primary:"tss",label:"TSS",rem:{tss:85,cod:40,bod:25,oil_grease:50,sulphide:50,phenol:20,Zn:90,Cr:90,Ni:90,Pb:90},next:"Biological treatment",step:"Feed the clarified water to the biological reactor for BOD, COD and ammonia removal."},
+"Biological treatment":{primary:"bod",label:"BOD",rem:{bod:90,cod:75,ammonia_N:70,phenol:80,sulphide:80,tss:30},next:"Sludge handling",step:"Send settled sludge for dewatering and polish the clarified water."},
+"Sludge handling":{primary:"water",label:"Water",rem:{tss:90,oil_grease:90},next:null,step:"Treated water is ready for RO polishing and reuse. Dispose of the cake at an authorised facility."},
+"Hold for re-test":{primary:null,label:"Re-test",rem:{},next:"Equalisation tank",step:"Re-sample and lab-test, then route to equalisation."}};
+const flat=l=>{const o={...l.lab,...l.lab.metals};delete o.metals;return o};
+const meta=k=>{const r=P.find(p=>p[1][p[1].length-1]===k);return r?{n:r[0],lim:r[3],u:r[4]}:{n:k,lim:null,u:""}};
+function qCard(l){const d=l.dispatch,st=d.state||"waiting",cfg=PROC[d.section];let act;
+ if(st==="processing")act=`<div class="bar" style="margin:10px 0 6px"></div><small><b>Processing…</b> <span data-cd="${l.id}"></span></small>`;
+ else if(st==="completed")act=`<div style="margin-top:8px"><span class="pill ok">Completed</span><br><button class="g" onclick="openResult('${l.id}')">Results</button><button onclick="sendNext('${l.id}')">${ic("arrow-right")} ${d.result?.next?"Send to "+d.result.next:"Finish load"}</button></div>`;
+ else if(!cfg)act=`<small class="mut">No treatment: return to transporter</small>`;else act=btns(l,d);
+ return `<div class="q" draggable="${st==="waiting"}" data-id="${l.id}"><div style="display:flex;justify-content:space-between"><b>${l.load_id||l.id}</b><b>P${d.priority}</b></div>
+  <small class="mut">${d.from?"Arrived from "+d.from+(d.note?" · ":""):""}${d.note||""}</small><div>${act}</div></div>`}
+async function startProcess(id){const l=loads.find(x=>x.id===id),busyMsg="Another process is running. Wait for it to complete.";
+ if(loads.some(x=>x.dispatch?.state==="processing"))return toast(busyMsg);
+ const ref=db.collection("locks").doc("process");
+ try{await db.runTransaction(async t=>{const q=await t.get(ref);if(q.exists&&Date.now()-q.data().at<(SECS+5)*1000)throw new Error("busy");t.set(ref,{load:id,load_id:l.load_id||id,at:Date.now()})})}
+ catch(e){return toast(e.message==="busy"?busyMsg:"Lock failed: "+e.message)}
+ await l._ref.update({"dispatch.state":"processing","dispatch.processStart":Date.now()})}
+const fin=new Set();
+setInterval(()=>loads.filter(l=>l.dispatch?.state==="processing").forEach(l=>{
+ const left=Math.max(0,SECS-(Date.now()-l.dispatch.processStart)/1000),n=document.querySelector(`[data-cd="${l.id}"]`);if(n)n.textContent=Math.ceil(left)+"s left";
+ if(left<=0&&!fin.has(l.id)){fin.add(l.id);complete(l).finally(()=>fin.delete(l.id))}}),250);
+async function complete(l){const sec=l.dispatch.section,cfg=PROC[sec],before=l.work||flat(l),after={...before},rows=[];
+ for(const k in cfg.rem){if(before[k]==null)continue;after[k]=+(before[k]*(1-cfg.rem[k]/100)).toPrecision(3);rows.push({k,b:before[k],a:after[k],pct:cfg.rem[k]})}
+ const nx=cfg.next?route(cfg.next,after,l):{to:null,skipped:[]},sl=sludge(l,chemSkipped(l)),pct=cfg.primary==="water"?+sl.pct.toFixed(1):cfg.primary?cfg.rem[cfg.primary]:0;
+ const result={section:sec,label:cfg.label,primary:cfg.primary,pct,next:nx.to,skipped:nx.skipped,step:nx.to?NEXTTXT[nx.to]:cfg.step,bio:cfg.primary==="water"?biofilter(l).msg:null,rows,extra:cfg.primary==="water"?sl.water.toFixed(2)+" m³ of "+l.declared.volume_m3+" m³ recovered":null};
+ await l._ref.update({work:after,"dispatch.state":"completed","dispatch.result":result,"dispatch.processStart":FV.delete()});
+ db.collection("locks").doc("process").delete().catch(()=>{});
+ openModal(l.load_id||l.id,l.id,result)}
+function openResult(id){const l=loads.find(x=>x.id===id);openModal(l.load_id||l.id,id,l.dispatch.result)}
+function openModal(name,id,r){
+ const head=r.primary==="water"?`<b>Water</b> was recovered at <b>${r.pct}%</b>.`:r.primary?`<b>${r.label}</b> was filtered in <b>${r.pct}%</b>.`:`<b>Re-test</b> sample taken; values unchanged.`;
+ mc.innerHTML=`<h3>Result · ${name} · ${r.section}</h3><p style="font-size:18px;margin:6px 0 14px">${head}</p>
+ ${r.rows.length?`<table><tr><th>Parameter</th><th>Before</th><th>Remaining</th><th>Removed</th><th></th></tr>${r.rows.map(x=>{const m=meta(x.k),ok=m.lim==null||x.a<=m.lim;return`<tr><td>${m.n}</td><td>${x.b}</td><td><b>${x.a}</b> ${m.u}</td><td>${x.pct}%</td><td><span class="pill ${ok?"ok":"warn"}">${ok?"WITHIN LIMIT":"ABOVE LIMIT"}</span></td></tr>`}).join("")}</table>`:""}
+ ${r.extra?`<p><b>${r.extra}</b></p>`:""}
+ ${r.bio?`<p><b>Biofilter option:</b> ${r.bio}</p>`:""}${r.skipped?.length?`<p style="opacity:.6">Skipped (not required): ${r.skipped.join(", ")}</p>`:""}
+ <p>The next step is: <b>${r.next||"Finish load (treated water to reuse)"}</b>. ${r.step}</p>
+ <button class="g" onclick="closeM()">Close</button> <button onclick="closeM();sendNext('${id}')">${r.next?"Send to "+r.next:"Finish load"}</button>`;
+ ov.classList.add("on")}
+function closeM(){ov.classList.remove("on")}
+async function sendNext(id){const l=loads.find(x=>x.id===id),d=l.dispatch,r=d.result,h={section:d.section,primary:r.label,pct:r.pct,skipped:r.skipped||[],at:new Date().toISOString()};
+ if(!r.next){const noChem=chemSkipped(l)||h.skipped.includes(CHEM),s=sludge(l,noChem),bf=biofilter(l),V=l.declared.volume_m3,b=db.batch(),base={load_id:l.load_id||l.id,industry_id:l.source.industry_id,at:h.at,volume_in_m3:V};
+  b.set(db.collection("sludge").doc(l.id),{...base,settled_m3:+s.settled.toFixed(3),dry_kg:+s.dry.toFixed(2),cake_kg:+s.cake.toFixed(2),composition_kg:{tss:+s.tssKg.toFixed(2),fe_oh3:+s.feKg.toFixed(2),oil:+s.oilKg.toFixed(2),polymer:+s.polyKg.toFixed(2)},chem_dosed:!noChem,
+   biofilter:{suitable:bf.ok,verdict:bf.msg,checks:bf.checks.map(c=>({name:c.n,value:c.v,rule:c.r,pass:c.p}))}});
+  b.set(db.collection("water").doc(l.id),{...base,recovered_m3:+s.water.toFixed(3),recovery_pct:+s.pct.toFixed(1),quality:l.work||null,skipped_steps:[...(l.history||[]).flatMap(x=>x.skipped||[])]});
+  b.update(l._ref,{status:"completed",dispatch:FV.delete(),history:FV.arrayUnion(h)});await b.commit();return toast("Saved to /sludge and /water")}
+ const n=loads.filter(x=>x.dispatch?.section===r.next).length;
+ await l._ref.update({"dispatch.section":r.next,"dispatch.state":"waiting","dispatch.from":d.section,"dispatch.order":n,"dispatch.result":FV.delete(),history:FV.arrayUnion(h)})}
+
+// ---- Skip logic, biofilter check, helpers ----
+const CHEM="Chemical treatment (coag/floc)";
+const NEXTTXT={"Equalisation tank":"Homogenise the load and correct pH.","Oil & grease separator":"Skim and separate free oil from the flow.",[CHEM]:"Dose coagulant and polymer as per the jar test, then settle.","Biological treatment":"Feed the clarified water to the reactor for BOD, COD and ammonia removal.","Sludge handling":"Dewater the settled sludge and polish the clarified water."};
+// a step is "needed" only if the current values still exceed these thresholds
+const NEEDS={
+ "Equalisation tank":(w,l)=>{const g=l.gate_screen;return!(g.pH>=5.5&&g.pH<=9&&g.ec_uScm<=3000&&g.temp_C<=40&&g.settleable_solids_mL_L<=10&&g.h2s_ppm<=5)},
+ "Oil & grease separator":w=>w.oil_grease>20,
+ [CHEM]:w=>w.tss>600||w.sulphide>2||["Zn","Cr","Ni","Pb"].some(k=>w[k]>meta(k).lim),
+ "Biological treatment":w=>w.bod>100||w.cod>250||w.ammonia_N>50,
+ "Sludge handling":()=>true,"Hold for re-test":()=>true};
+function route(from,w,l){let to=from;const skipped=[];while(to&&!NEEDS[to](w,l)){skipped.push(to);to=PROC[to].next}return{to,skipped}}
+const chemSkipped=l=>(l.history||[]).some(h=>(h.skipped||[]).includes(CHEM));
+function btns(l,d){const w=l.work||flat(l),busy=loads.some(x=>x.dispatch?.state==="processing"),
+ go=(t,c)=>busy?`<button disabled style="opacity:.35" title="Another process is running">${t}</button>`:`<button class="${c||""}" onclick="startProcess('${l.id}')">${t}</button>`;
+ if(NEEDS[d.section](w,l))return go(ic("player-play")+" Process")+(busy?'<small class="mut">Busy</small>':"");
+ return `<span class="pill warn">Not required</span><br><button onclick="skipStep('${l.id}')">${ic("player-skip-forward")} Skip step</button>`+go(ic("player-play")+" Process anyway","g")}
+function skipStep(id){const l=loads.find(x=>x.id===id),d=l.dispatch,nx=route(PROC[d.section].next,l.work||flat(l),l);
+ const n=loads.filter(x=>x.dispatch?.section===nx.to).length;
+ l._ref.update({"dispatch.section":nx.to,"dispatch.from":d.section,"dispatch.order":n,history:FV.arrayUnion({section:d.section,primary:"skipped",pct:0,skipped:[d.section,...nx.skipped],at:new Date().toISOString()})});
+ toast("Skipped "+[d.section,...nx.skipped].join(", ")+" → "+nx.to)}
+function biofilter(d){const L=d.lab,r=L.bod/L.cod,mt=["Zn","Cr","Ni","Pb"].every(k=>L.metals[k]<=meta(k).lim),ec=d.gate_screen.ec_uScm;
+ const checks=[{n:"BOD/COD (biodegradable organics)",v:r.toFixed(2),r:"≥ 0.30",p:r>=.3},{n:"Salinity (EC)",v:ec+" µS/cm",r:"≤ 4000",p:ec<=4000},{n:"Oil & grease",v:L.oil_grease+" mg/L",r:"≤ 20",p:L.oil_grease<=20},
+  {n:"Heavy metals (Zn, Cr, Ni, Pb)",v:mt?"within limits":"above limits",r:"within limits",p:mt},{n:"Phenol",v:L.phenol+" mg/L",r:"≤ 1",p:L.phenol<=1}];
+ const fails=checks.filter(c=>!c.p).map(c=>c.n.split(" (")[0]),ok=!fails.length;
+ return{ok,checks,msg:ok?"The organic fraction can be dewatered and composted with a bulking agent (woodchips/coir) to make media for an odour (H₂S/VOC) biofilter.":"Not usable as biofilter media as-is ("+fails.join(", ")+"). Options: dewater and co-compost with low-salt organics, or send to an authorised disposal site."}}
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3800)}
+
+// ---- Beginner-friendly knowledge: icons, plain-English meanings, advice, lab-test planner ----
+const ic=n=>`<i class="ti ti-${n}"></i>`,iso=()=>new Date().toISOString();
+const SICON={"Equalisation tank":"wave-sine","Oil & grease separator":"droplet",[CHEM]:"flask","Biological treatment":"microscope","Sludge handling":"filter","Hold for re-test":"clock","Reject / return":"ban"};
+const INFO={"pH":["test-pipe","How acidic or alkaline the water is"],"EC":["bolt","Salt content. Too much harms treatment bacteria"],"Temp":["temperature","Hot water slows down biological treatment"],
+"Settleable solids":["filter","Solids that sink within one hour"],"H₂S":["wind","Rotten-egg gas, toxic to breathe"],"VOC":["cloud","Fumes from solvents and chemicals"],"LEL":["flame","Fire / explosion risk of the vapour"],
+"COD":["flask","Total pollution load (oxygen needed to break it all down)"],"BOD":["microscope","Pollution that bacteria can eat"],"TSS":["filter","Suspended solids floating in the water"],"TDS":["bolt","Dissolved salts. They do not settle out"],
+"Oil & grease":["droplet","Oil that clogs pipes and coats bacteria"],"Sulphide":["wind","Turns into H₂S gas and smells"],"Ammonia-N":["atom","Nitrogen compound, toxic to bacteria and fish"],"Phenol":["flask-2","Toxic chemical from dyes and resins"],
+"Zn":["atom","Zinc: toxic metal, removed by chemical precipitation"],"Cr":["atom","Chromium: toxic metal, Cr⁶⁺ is the worst type"],"Ni":["atom","Nickel: toxic metal"],"Pb":["atom","Lead: very toxic metal"],
+"Density (net kg ÷ declared m³)":["scale","Weight ÷ volume. Water is about 1.0 kg/L"],"Odour":["wind","Strong smell often means sulphides"],"Visible oil":["droplet","Oil film seen at the gate"],
+"Weighbridge net check":["scale","Gross − tare should equal net"],"Lab report age":["calendar","How old the industry's lab report is"]};
+const ADV={"pH":{tip:"Neutralise with acid (if too high) or alkali (if too low) before treatment.",tests:["phec","alk"]},
+"EC":{tip:"High salt harms bacteria. Blend with low-salt water or plan RO / evaporation.",tests:["chloride"]},"Temp":{tip:"Let it cool in the equalisation tank before biological treatment.",tests:[]},
+"Settleable solids":{tip:"Let solids settle first and plan for extra sludge.",tests:["settle","jar"]},"H₂S":{tip:"Ventilate, use a gas monitor and wear a mask when opening the tanker.",tests:["sulph"]},
+"VOC":{tip:"Check for solvents and keep ignition sources away.",tests:["flash"]},"LEL":{tip:"Vapour can burn. Keep ignition sources away.",tests:["flash"]},
+"COD":{tip:"Heavy pollution load. It needs biological treatment, so first check that bacteria can digest it.",tests:["bio"]},"BOD":{tip:"Bacteria-edible pollution. Biological treatment will remove it.",tests:["bio"]},
+"TSS":{tip:"Add coagulant and let the solids settle.",tests:["jar","settle"]},"TDS":{tip:"Dissolved salts do not settle. Dilute them or send to RO.",tests:["chloride"]},
+"Oil & grease":{tip:"Remove free oil in the oil separator before anything else.",tests:["oil"]},"Sulphide":{tip:"Oxidise (aeration or hypochlorite) and keep the area ventilated.",tests:["sulph"]},
+"Ammonia-N":{tip:"Toxic to bacteria. Dilute, or let it nitrify slowly in the biological stage.",tests:["bio"]},"Phenol":{tip:"Toxic. Dilute and check toxicity before biological treatment.",tests:["phenol","bio"]},
+"Zn":{tip:"Raise pH to about 9–10 with coagulant so the metal settles out as sludge.",tests:["metals"]},"Cr":{tip:"Find out the chromium type. Cr⁶⁺ must be chemically reduced first.",tests:["metals","cr6"]},
+"Ni":{tip:"Precipitate at pH 10–11 with coagulant.",tests:["metals"]},"Pb":{tip:"Precipitate with lime or sulphide and keep the sludge separate.",tests:["metals"]},
+"Density (net kg ÷ declared m³)":{tip:"Weight and declared volume do not match. Re-check the volume or the weighbridge slip.",tests:[]},
+"Odour":{tip:"A strong smell usually means sulphides. Treat it as a gas risk.",tests:["sulph"]},"Visible oil":{tip:"Send to the oil separator first.",tests:["oil"]},
+"Weighbridge net check":{tip:"Gross − tare is not equal to net. Ask the weighbridge to re-weigh.",tests:[]},"Lab report age":{tip:"Ask the industry for a fresh lab report.",tests:[]}};
+const has=(d,re)=>re.test((d.declared.known_chemicals||[]).join(" ")+" "+(d.declared.process||""));
+const LBL={needed:"NEEDED",recommended:"RECOMMENDED",done:"ALREADY DONE",skip:"NOT NEEDED"};
+const TESTS=[
+ {id:"phec",icon:"test-pipe",name:"pH & EC re-check",what:"Confirms the gate reading with a calibrated meter",time:"10 min",rule:d=>{const g=d.gate_screen;return(g.pH<5.5||g.pH>9)?["needed",`pH is ${g.pH}, outside the 5.5–9 range`]:g.ec_uScm>3000?["needed",`EC is ${g.ec_uScm} µS/cm, above 3000`]:["skip","pH and EC are inside the normal range"]}},
+ {id:"alk",icon:"flask",name:"Alkalinity (acid / alkali demand)",what:"Tells you how much acid or alkali is needed to neutralise",time:"30 min",rule:d=>{const p=d.gate_screen.pH;return(p>9||p<5.5)?["needed",`pH ${p} must be neutralised${has(d,/caustic|alkali|acid/i)?" (caustic / acid declared)":""}`]:["skip","pH is already neutral, nothing to neutralise"]}},
+ {id:"oil",icon:"droplet",name:"Oil & grease (hexane extraction)",what:"Measures the real oil content to size the oil separator",time:"3 h",rule:d=>{const o=d.lab.oil_grease;return o>20?["needed",`Oil is ${o} mg/L, ${(o/20).toFixed(0)}× the limit`]:["skip",`Oil is only ${o} mg/L`]}},
+ {id:"cl2",icon:"flask-2",name:"Residual chlorine",what:"Chlorine kills the bacteria used in biological treatment",time:"15 min",rule:d=>has(d,/hypochlorite|chlorine|bleach/i)?["needed","Sodium hypochlorite / chlorine was declared"]:["skip","No chlorine chemical declared"]},
+ {id:"chloride",icon:"bolt",name:"Chloride / salinity",what:"Checks the salt that bacteria and RO membranes cannot tolerate",time:"30 min",rule:d=>{const g=d.gate_screen,t=d.lab.tds;return(g.ec_uScm>3000||t>2100||has(d,/brine|salt/i))?["needed",`High salt: EC ${g.ec_uScm} µS/cm, TDS ${t} mg/L`]:["skip","Salt level is normal"]}},
+ {id:"bio",icon:"microscope",name:"Biodegradability & toxicity",what:"Shows whether bacteria can actually treat this water",time:"1 day",rule:d=>{const L=d.lab,r=L.bod/L.cod,w=[];if(r<.3)w.push(`BOD/COD is ${r.toFixed(2)} (below 0.30)`);if(L.ammonia_N>50)w.push(`ammonia is ${L.ammonia_N} mg/L`);if(L.phenol>1)w.push("phenol is high");return w.length?["needed",w.join("; ")]:["skip","BOD/COD is healthy and no toxins are high"]}},
+ {id:"metals",icon:"atom",name:"Heavy-metals panel (AAS / ICP)",what:"Measures Zn, Cr, Ni and Pb precisely",time:"1 day",rule:d=>{const hi=["Zn","Cr","Ni","Pb"].filter(k=>d.lab.metals[k]>=meta(k).lim*.5);return hi.length?["needed",hi.join(", ")+" at 50% of the limit or more"]:["skip","Zn, Cr, Ni and Pb are all below 50% of their limits"]}},
+ {id:"cr6",icon:"flask-2",name:"Hexavalent chromium (Cr⁶⁺)",what:"The most toxic form of chromium",time:"1 h",rule:d=>{const c=d.lab.metals.Cr,l=meta("Cr").lim;return c>=l*.5?["needed",`Chromium is ${c} mg/L`]:["skip",`Chromium is only ${c} mg/L (limit ${l})`]}},
+ {id:"phenol",icon:"flask-2",name:"Phenol (4-AAP method)",what:"Toxic organic that can kill treatment bacteria",time:"1 h",rule:d=>d.lab.phenol>1?["needed",`Phenol is ${d.lab.phenol} mg/L, above 1`]:["skip",`Phenol is only ${d.lab.phenol} mg/L (limit 1)`]},
+ {id:"sulph",icon:"wind",name:"Sulphide & H₂S safety check",what:"Protects staff from toxic gas when the tanker is opened",time:"20 min",rule:d=>{const g=d.gate_screen,s=d.lab.sulphide;return(g.h2s_ppm>5||s>2)?["needed",`H₂S ${g.h2s_ppm} ppm, sulphide ${s} mg/L`]:["skip","No sulphide risk"]}},
+ {id:"flash",icon:"flame",name:"Flash point / LEL (fire safety)",what:"Checks whether the load can catch fire",time:"30 min",rule:d=>{const g=d.gate_screen;return(g.flammable||g.lel_pct>10||g.flash_point_C<60)?["needed","Load may be flammable"]:["skip",`Flash point ${g.flash_point_C} °C and LEL ${g.lel_pct}% are safe`]}},
+ {id:"settle",icon:"filter",name:"Settleable solids (Imhoff cone)",what:"Shows how much sludge will settle in one hour",time:"1 h",rule:d=>d.gate_screen.settleable_solids_mL_L!=null?["done",`Gate reading recorded: ${d.gate_screen.settleable_solids_mL_L} mL/L`]:["needed","No reading yet"]},
+ {id:"jar",icon:"flask",name:"Jar test (coagulant dose)",what:"Finds the best chemical dose for settling",time:"1 h",rule:d=>d.jar_test?["done",`Recorded: ${d.jar_test.coagulant} ${d.jar_test.dose_mg_L} mg/L at pH ${d.jar_test.optimum_pH}`]:(d.lab.tss>600||d.lab.oil_grease>20)?["needed","Solids / oil need a coagulant dose"]:["skip","Solids and oil are low"]},
+ {id:"dewater",icon:"recycle",name:"Sludge dewaterability (CST)",what:"Shows how well the sludge squeezes dry in the filter press",time:"1 h",rule:d=>{const v=d.jar_test?.sludge_30min_mL_L||0;return(v>50||d.lab.tss>600)?["recommended",`Sludge is ${v} mL/L, so check how well it dewaters`]:["skip","Only a small amount of sludge expected"]}}];
+const RANK={needed:0,recommended:1,done:2,skip:3};
+const planTests=d=>TESTS.map(t=>{const[st,why]=t.rule(d);return{...t,st,why,rec:d.tests?.[t.id]}}).sort((a,b)=>RANK[a.st]-RANK[b.st]);
+function testRow(t,d){let act;
+ if(t.rec?.state==="done")act=`<span class="pill ok">${ic("circle-check")} Done</span>`;
+ else if(t.rec)act=`<button class="g" onclick="doneTest('${d.id}','${t.id}')">${ic("check")} Mark done</button><button class="g" title="Cancel order" onclick="cancelTest('${d.id}','${t.id}')">${ic("x")}</button>`;
+ else if(t.st==="done")act=`<span class="pill p-done">${ic("circle-check")} Recorded</span>`;
+ else act=`<button class="${t.st==="skip"?"g":""}" onclick="orderTest('${d.id}','${t.id}')">${ic("test-pipe")} Order test</button>`;
+ return `<div class="trow" id="t_${t.id}"><div class="ticon">${ic(t.icon)}</div><div style="flex:1"><b>${t.name}</b> <span class="pill p-${t.st}">${LBL[t.st]}</span>${t.rec?` <span class="pill warn">${t.rec.state==="done"?"COMPLETED":"ORDERED"}</span>`:""}${t.rec?.forced?' <span class="pill bad">UNNECESSARY</span>':""}<br>${t.why}<br><small class="mut">${ic("info-circle")} ${t.what} · ${ic("clock")} ${t.time}</small></div><div style="white-space:nowrap">${act}</div></div>`}
+function plannerHTML(d,plan,pend){const G=[["needed","Needed now"],["recommended","Recommended"],["done","Already done"],["skip","Not needed (safe to skip)"]];
+ return `<div class="card" style="margin-bottom:14px"><h3 style="display:flex;justify-content:space-between;align-items:center"><span>${ic("microscope")}Lab test planner</span>${pend.length?`<button onclick="orderAll('${d.id}')">${ic("checks")} Order all needed (${pend.length})</button>`:""}</h3>
+ <p class="mut" style="margin-top:0">The readings above decide which lab tests are worth doing. If you pick a test marked “Not needed”, you will be asked to confirm.</p>
+ ${G.map(([k,t])=>{const r=plan.filter(x=>x.st===k);return r.length?`<div class="grp">${t.toUpperCase()} · ${r.length}</div>`+r.map(x=>testRow(x,d)).join(""):""}).join("")}</div>`}
+function attCard(c,plan){const att=c.filter(x=>x.s!=="ok");
+ if(!att.length)return `<div class="card" style="margin-bottom:14px"><h3>${ic("circle-check")}What needs attention</h3><p>${ic("mood-smile")} All readings are within the normal range. No extra tests are needed.</p></div>`;
+ return `<div class="card" style="margin-bottom:14px"><h3>${ic("alert-triangle")}What needs attention (${att.length})</h3>${att.map(x=>{const a=ADV[x.n]||{tip:"Check this reading with the lab.",tests:[]},i=INFO[x.n]||["info-circle",""];
+  const head=(x.n!=="pH"&&typeof x.v==="number"&&x.ratio>1)?`${x.n} is <b>${x.ratio.toFixed(1)}×</b> the limit`:`${x.n}: <b>${x.v}</b>`;
+  return `<div class="att"><div class="ticon">${ic(i[0])}</div><div style="flex:1"><span class="pill ${x.s}">${x.s==="bad"?"CRITICAL":"HIGH"}</span> ${head} <small>(normal ${x.rng})</small><br><small class="mut">${i[1]}</small><br>${ic("bulb")} ${a.tip}<br>
+  ${a.tests.length?`<small>Tests to consider:</small> ${a.tests.map(id=>{const t=plan.find(p=>p.id===id);return`<span class="chip" onclick="goTest('${id}')">${ic(t.icon)} ${t.name} · ${LBL[t.st].toLowerCase()}</span>`}).join("")}`:'<small class="mut">No lab test needed for this.</small>'}</div></div>`}).join("")}</div>`}
+function goTest(id){const e=document.getElementById("t_"+id);e.scrollIntoView({behavior:"smooth",block:"center"});e.classList.add("flash");setTimeout(()=>e.classList.remove("flash"),1600)}
+function askModal(icon,title,body,btns){window._mb=btns.map(b=>b.fn||(()=>{}));
+ mc.innerHTML=`<div style="font-size:38px">${ic(icon)}</div><h3 style="margin:6px 0 8px;font-size:17px;letter-spacing:0;text-transform:none">${title}</h3><div>${body}</div><p style="margin-top:18px">${btns.map((b,i)=>`<button class="${b.c||""}" onclick="closeM();_mb[${i}]()">${b.t}</button>`).join(" ")}</p>`;ov.classList.add("on")}
+const doOrder=(l,tid,forced)=>l._ref.update({["tests."+tid]:{state:"ordered",at:iso(),forced:!!forced}});
+function orderTest(id,tid){const l=loads.find(x=>x.id===id),t=planTests(l).find(x=>x.id===tid);
+ if(t.st==="skip")return askModal("alert-circle","This test seems unnecessary",`<p><b>${t.name}</b></p><p>${t.why}. Running it costs time and chemicals and is unlikely to change your decision.</p>`,[{t:"Skip it"},{t:"Run anyway",c:"g",fn:()=>doOrder(l,tid,true)}]);
+ doOrder(l,tid,false);toast("Test ordered: "+t.name)}
+function orderAll(id){const l=loads.find(x=>x.id===id),u={};planTests(l).filter(t=>t.st==="needed"&&!t.rec).forEach(t=>u["tests."+t.id]={state:"ordered",at:iso(),forced:false});l._ref.update(u);toast("Ordered "+Object.keys(u).length+" tests")}
+const doneTest=(id,tid)=>loads.find(x=>x.id===id)._ref.update({["tests."+tid+".state"]:"done",["tests."+tid+".done_at"]:iso()});
+const cancelTest=(id,tid)=>loads.find(x=>x.id===id)._ref.update({["tests."+tid]:FV.delete()});
+
+function renderQueue(){const q=loads.filter(l=>l.dispatch).sort((a,b)=>b.dispatch.priority-a.dispatch.priority||a.dispatch.order-b.dispatch.order);
+ el.innerHTML=`<div class="grid">${SECTIONS.map(sec=>{const items=q.filter(l=>l.dispatch.section===sec);return`<div class="card"><h3>${ic(SICON[sec]||"point")}${sec}</h3><div data-sec="${sec}" class="zone">
+ ${items.map(qCard).join("")||'<span class="mut">empty</span>'}</div></div>`}).join("")}</div>
+ <p class="mut">Drag cards to reorder, or to another section.</p>`;
+ let drag;document.querySelectorAll(".q").forEach(n=>{n.ondragstart=()=>drag=n});
+ document.querySelectorAll(".zone").forEach(z=>{z.ondragover=e=>{e.preventDefault();z.classList.add("over")};z.ondragleave=()=>z.classList.remove("over");
+  z.ondrop=async e=>{e.preventDefault();const t=e.target.closest(".q");t?z.insertBefore(drag,t):z.appendChild(drag);
+   const b=db.batch();document.querySelectorAll(".zone").forEach(zz=>[...zz.querySelectorAll(".q")].forEach((n,i)=>{const l=loads.find(x=>x.id===n.dataset.id);b.update(l._ref,{"dispatch.section":zz.dataset.sec,"dispatch.order":i})}));await b.commit()}})}
+</script></body>
+<nav class="glass-nav" aria-label="Bottom Navigation">
+  <a href="index.html" class="glass-nav__item" data-target="index.html">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 10.5L12 3l9 7.5" />
+      <path d="M5 9.5V19a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+    </svg>
+    <span class="glass-nav__label">Home</span>
+  </a>
+
+  <a href="sludge.html" class="glass-nav__item" data-target="sludge.html">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3.5c-4.4 5.2-6.8 8.5-6.8 11.7a6.8 6.8 0 0 0 13.6 0c0-3.2-2.4-6.5-6.8-11.7z" />
+      <path d="M8.5 15.5a3.8 3.8 0 0 0 3.2 2.2" />
+    </svg>
+    <span class="glass-nav__label">Sludge</span>
+  </a>
+
+  <a href="water.html" class="glass-nav__item" data-target="water.html">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3.5c-4.4 5.2-6.8 8.5-6.8 11.7a6.8 6.8 0 0 0 13.6 0c0-3.2-2.4-6.5-6.8-11.7z" />
+      <path d="M9.5 13.5c.8-.7 1.7-.7 2.5 0s1.7.7 2.5 0" />
+    </svg>
+    <span class="glass-nav__label">Water</span>
+  </a>
+
+  <a href="location.html" class="glass-nav__item" data-target="location.html">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 21s-6.5-5.7-6.5-11.2a6.5 6.5 0 1 1 13 0C18.5 15.3 12 21 12 21z" />
+      <circle cx="12" cy="9.8" r="2.2" />
+    </svg>
+    <span class="glass-nav__label">Location</span>
+  </a>
+
+  <a href="inspector.html" class="glass-nav__item" data-target="inspector.html">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+      <path d="M8.8 11l1.5 1.5 3-3" />
+    </svg>
+    <span class="glass-nav__label">Inspector</span>
+  </a>
+</nav>
+
+<style>
+  .glass-nav {
+    --gn-bg: rgba(255, 255, 255, 0.72);
+    --gn-border: rgba(255, 255, 255, 0.65);
+    --gn-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --gn-text: rgba(28, 28, 30, 0.58);
+    --gn-active: #007aff;
+    --gn-pill: rgba(0, 122, 255, 0.12);
+
+    position: fixed;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 9999px;
+
+    background: var(--gn-bg);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--gn-border);
+    box-shadow: var(--gn-shadow);
+
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .glass-nav {
+      --gn-bg: rgba(28, 28, 30, 0.72);
+      --gn-border: rgba(255, 255, 255, 0.14);
+      --gn-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --gn-text: rgba(235, 235, 245, 0.56);
+      --gn-active: #0a84ff;
+      --gn-pill: rgba(10, 132, 255, 0.18);
+    }
+  }
+
+  .glass-nav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 60px;
+    padding: 7px 12px;
+    border-radius: 9999px;
+    text-decoration: none;
+    color: var(--gn-text);
+    transition: color 0.2s ease, background-color 0.2s ease, transform 0.18s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  .glass-nav__item:hover {
+    color: var(--gn-active);
+  }
+
+  .glass-nav__item:active {
+    transform: scale(0.94);
+  }
+
+  .glass-nav__item.is-active {
+    color: var(--gn-active);
+    background: var(--gn-pill);
+  }
+
+  .glass-nav__icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .glass-nav__label {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+
+  @media (max-width: 400px) {
+    .glass-nav {
+      gap: 2px;
+      padding: 5px;
+    }
+
+    .glass-nav__item {
+      min-width: 52px;
+      padding: 7px 8px;
+    }
+
+    .glass-nav__label {
+      font-size: 10px;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const nav = document.querySelector('.glass-nav');
+    if (!nav) return;
+
+    const items = nav.querySelectorAll('.glass-nav__item');
+    const path = window.location.pathname;
+    const file = path.split('/').pop() || 'index.html';
+
+    items.forEach((item) => {
+      const target = item.getAttribute('data-target');
+      const isHome = target === '/index' && (path === '/' || path === '/index' || file === 'index.html');
+      const isPage = target && file === target;
+
+      if (isHome || isPage) {
+        item.classList.add('is-active');
+        item.setAttribute('aria-current', 'page');
+      }
+
+      item.addEventListener('click', (e) => {
+        if (!target) return;
+        e.preventDefault();
+        window.location.href = target;
+      });
+    });
+  })();
+</script></html></html>

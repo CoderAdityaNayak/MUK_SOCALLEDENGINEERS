@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sludge dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fafafa;color:#000;font:400 14px "Google Sans Flex","Google Sans","Product Sans",Nunito,system-ui,sans-serif;font-variation-settings:"ROND" 100}
+b,h1,h3,th,button{font-weight:700}
+nav{display:flex;gap:8px;padding:14px 24px;background:#fff;border-bottom:1.5px solid #e5e5e5;align-items:center}
+nav b{margin-right:12px;font-size:16px}nav a{padding:7px 16px;border-radius:99px;color:#000;text-decoration:none;border:1.5px solid #e5e5e5}nav a.on{background:#000;color:#fff;border-color:#000}
+main{padding:22px 24px;max-width:1200px;margin:auto}
+h1{font-size:22px;margin:0 0 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px}
+.card{background:#fff;border:1.5px solid #e5e5e5;border-radius:20px;padding:18px}
+.card h3{margin:0 0 12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.big{font-size:34px;font-weight:800;line-height:1.1}.sub{opacity:.6;margin-top:4px}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1px solid #e5e5e5;text-align:left;font-size:13px}
+.pill{padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;display:inline-block}
+.ok{background:#22c55e}.warn{background:#fbbf24}.bad{background:#ef4444}
+input{font:inherit;font-variation-settings:"ROND" 100;border:1.5px solid #000;border-radius:12px;padding:8px;width:100%;background:#fff;color:#000}
+label{display:block;font-size:12px;margin:8px 0 3px;font-weight:700}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-variation-settings:"ROND" 100;background:#000;color:#fff;border:0;border-radius:99px;padding:10px 18px;cursor:pointer}
+canvas{max-height:280px}.empty{padding:30px;text-align:center;opacity:.6}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#000;color:#fff;padding:10px 18px;border-radius:99px;font-weight:700}
+</style></head><body>
+<nav><b>ETP</b><a href="inspector.html">Inspector</a><a href="water.html" >Water</a><a href="sludge.html" class="on">Sludge</a><a href="location.html">Locations</a><a href="request.html">Requests</a></nav>
+<main id="m"><div class="empty">Loading…</div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const FIREBASE={apiKey:"AIzaSyCeFqZ2VF1E1YK02_eBcwK200iSjF6zQ4I",authDomain:"comedykars.firebaseapp.com",projectId:"comedykars",storageBucket:"comedykars.firebasestorage.app",messagingSenderId:"675523820493",appId:"1:675523820493:web:f39e101544c0f973b82284"};
+const db=(firebase.initializeApp(FIREBASE),firebase.firestore());let charts=[];
+const $=id=>document.getElementById(id),m=$("m"),f1=x=>(+x).toFixed(1),f2=x=>(+x).toFixed(2);
+const toast=t=>{const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3500)};
+const when=d=>d.toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const weekStart=()=>{const d=new Date(),k=(d.getDay()+6)%7;return new Date(d.getFullYear(),d.getMonth(),d.getDate()-k)};
+const killCharts=()=>{charts.forEach(c=>c.destroy());charts=[]};
+const axis={grid:{color:"#eee"},ticks:{color:"#000"}};
+
+let docs=[],reqs=[],AV=0;const TYPE="sludge";const cfg=()=>JSON.parse(localStorage.getItem("bay")||'{"cap":5000,"max":90}');
+db.collection("sludge").onSnapshot(s=>{docs=s.docs.map(x=>({id:x.id,ref:x.ref,...x.data(),t:new Date(x.data().at)})).sort((a,b)=>b.t-a.t);draw()},e=>m.innerHTML=`<div class="card">Firestore error: ${e.message}</div>`);
+db.collection("requests").where("type","==","sludge").onSnapshot(s=>{reqs=s.docs.map(x=>({id:x.id,...x.data()}));draw()});
+
+const PR={urgent:0,high:1,normal:2,low:3},qs=a=>a.reduce((s,x)=>s+(+x.quantity||0),0),rq=id=>db.collection("requests").doc(id),iso=()=>new Date().toISOString();
+function reqCard(unit){const by=s=>reqs.filter(r=>r.status===s),pend=by("pending").sort((a,b)=>PR[a.priority]-PR[b.priority]||(a.created_at>b.created_at?1:-1)),acc=by("accepted"),
+ done=reqs.filter(r=>r.status==="delivered"||r.status==="rejected").sort((a,b)=>a.created_at<b.created_at?1:-1).slice(0,5);
+ const link=r=>`<a href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=15/${r.lat}/${r.lng}" target="_blank" style="color:#000">${r.location}</a>`;
+ const row=(r,act)=>`<tr><td><b>${r.contractor}</b><br><small>${link(r)}</small></td><td><b>${r.quantity}</b> ${unit}</td><td>${r.needed_by||"–"}<br><span class="pill ${r.priority==="urgent"?"bad":r.priority==="high"?"warn":"ok"}">${r.priority.toUpperCase()}</span></td><td>${r.notes||""}${r.reject_reason?`<br><small>Rejected: ${r.reject_reason}</small>`:""}</td><td>${act}</td></tr>`;
+ const tbl=(a,act)=>a.length?`<table><tr><th>Contractor</th><th>Qty</th><th>Needed by</th><th>Notes</th><th></th></tr>${a.map(r=>row(r,act(r))).join("")}</table>`:'<div class="empty" style="padding:12px">None</div>';
+ return `<div class="card" style="margin-bottom:14px"><h3>${TYPE} requests · ${pend.length} pending · ${f1(AV)} ${unit} available</h3>
+ <b>Pending</b>${tbl(pend,r=>`<button onclick="acceptReq('${r.id}')">Accept</button> <button style="background:#fff;color:#000;border:1.5px solid #000" onclick="rejectReq('${r.id}')">Reject</button>`)}
+ <p></p><b>Accepted · to deliver (${f1(qs(acc))} ${unit} reserved)</b>${tbl(acc,r=>`<button onclick="deliverReq('${r.id}')">Mark delivered</button>`)}
+ ${done.length?`<p></p><b>Recent</b>${tbl(done,r=>`<span class="pill ${r.status==="rejected"?"bad":"ok"}">${r.status.toUpperCase()}</span>`)}`:""}</div>`}
+function acceptReq(id){const r=reqs.find(x=>x.id===id);if(r.quantity>AV&&!confirm("Only "+f1(Math.max(0,AV))+" "+r.unit+" available after reserved requests. Accept anyway?"))return;rq(id).update({status:"accepted",accepted_at:iso()});toast("Request accepted")}
+function rejectReq(id){const why=prompt("Reason for rejecting (optional):");if(why===null)return;rq(id).update({status:"rejected",reject_reason:why,rejected_at:iso()});toast("Request rejected")}
+async function deliverReq(id){const r=reqs.find(x=>x.id===id),stock=docs.filter(x=>!x.dispatched_at).sort((a,b)=>a.t-b.t),take=[];let got=0;
+ for(const x of stock){if(got>=r.quantity)break;take.push(x);got+=x.cake_kg}
+ if(got<r.quantity)return toast("Not enough cake in stock to deliver "+r.quantity+" kg");
+ const b=db.batch(),at=iso();take.forEach(x=>b.update(x.ref,{dispatched_at:at,dispatched_to:id}));b.update(rq(id),{status:"delivered",delivered_at:at,delivered_kg:+got.toFixed(1)});await b.commit();toast("Delivered "+f1(got)+" kg from "+take.length+" oldest batch(es)")}
+function saveBay(){localStorage.setItem("bay",JSON.stringify({cap:+bc.value||1,max:+bm.value||1}));draw()}
+async function dispatchAll(){const st=docs.filter(x=>!x.dispatched_at);if(!st.length)return;if(!confirm("Mark all "+st.length+" batches ("+f1(st.reduce((s,x)=>s+x.cake_kg,0))+" kg) as dispatched?"))return;
+ const b=db.batch(),at=new Date().toISOString();st.forEach(x=>b.update(x.ref,{dispatched_at:at}));await b.commit();toast("Stock dispatched")}
+const DAY=864e5,sum=(a,k)=>a.reduce((s,x)=>s+(+x[k]||0),0);
+function draw(){killCharts();const C=cfg(),now=Date.now(),stock=docs.filter(x=>!x.dispatched_at),kg=sum(stock,"cake_kg"),resv=sum(reqs.filter(r=>r.status==="accepted"),"quantity"),_av=(AV=kg-resv),ws=weekStart(),wkKg=sum(docs.filter(x=>x.t>=ws),"cake_kg");
+ const lastB=docs[0],ageH=lastB?(now-lastB.t)/36e5:0,ago=!lastB?"–":ageH<1?"just now":ageH<48?Math.round(ageH)+" h ago":Math.round(ageH/24)+" days ago";
+ const oldest=stock.length?stock[stock.length-1]:null,ageD=oldest?(now-oldest.t)/DAY:0,leftAge=oldest?C.max-ageD:null;
+ const rate=sum(docs.filter(x=>now-x.t<=7*DAY),"cake_kg")/7,leftFull=rate>0?(C.cap-kg)/rate:null;
+ const cands=[leftAge,leftFull].filter(v=>v!=null),left=cands.length?Math.max(0,Math.min(...cands)):null;
+ const why=left==null?"no stock":(leftFull!=null&&leftFull<=(leftAge??1e9))?"bay will be full":"storage-time limit";
+ const col=left==null?"ok":left<=7?"bad":left<=21?"warn":"ok",pct=Math.min(100,kg/C.cap*100);
+ m.innerHTML=`<h1>Sludge cakes</h1>
+ <div class="kpis">
+  <div class="card"><h3>Cake in stock</h3><div class="big">${f1(kg)} kg</div><div class="sub">${stock.length} batches · ${f1(sum(stock,"dry_kg"))} kg dry solids</div></div>
+  <div class="card"><h3>Last batch entered</h3><div class="big" style="font-size:26px">${lastB?when(lastB.t):"–"}</div><div class="sub">${ago}${lastB?" · "+f1(lastB.cake_kg)+" kg":""}</div></div>
+  <div class="card"><h3>Days before dispatch</h3><div class="big">${left==null?"–":Math.floor(left)} <span class="pill ${col}" style="font-size:12px">${left==null?"":left<=7?"URGENT":left<=21?"SOON":"OK"}</span></div><div class="sub">limited by: ${why}</div></div>
+  <div class="card"><h3>Produced this week</h3><div class="big">${f1(wkKg)} kg</div><div class="sub">avg ${f1(rate)} kg/day (last 7 d)</div></div>
+ </div>
+ ${reqCard("kg")}
+ <div class="grid">
+  <div class="card"><h3>Cake weight per batch</h3><canvas id="c1"></canvas></div>
+  <div class="card"><h3>Storage bay</h3>
+   <div style="height:26px;border:1.5px solid #000;border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${pct>85?"#ef4444":pct>60?"#fbbf24":"#22c55e"};transition:width .6s"></div></div>
+   <p><b>${f1(kg)} kg</b> of <b>${f1(C.cap)} kg</b> (${f1(pct)}% full)<br>${oldest?`Oldest batch is <b>${f1(ageD)} days</b> old; limit ${C.max} days → <b>${f1(Math.max(0,leftAge))} days</b> left.`:"Bay is empty."}<br>${leftFull!=null?`At ${f1(rate)} kg/day the bay fills in <b>${f1(Math.max(0,leftFull))} days</b>.`:"No recent intake to project from."}</p>
+   <div class="row"><div><label>Bay capacity (kg)</label><input id="bc" type="number" value="${C.cap}" onchange="saveBay()"></div><div><label>Max storage time (days)</label><input id="bm" type="number" value="${C.max}" onchange="saveBay()"></div></div>
+   <p style="margin-top:14px"><button onclick="dispatchAll()">Dispatch all stock</button></p></div>
+ </div>
+ <div class="grid">
+  <div class="card"><h3>Sludge composition (dry kg, all batches)</h3><canvas id="c2"></canvas></div>
+  <div class="card"><h3>Batches</h3>${docs.length?`<table><tr><th>Load</th><th>Entered</th><th>Cake kg</th><th>Biofilter</th><th>Status</th></tr>${docs.slice(0,10).map(x=>{const dl=C.max-(now-x.t)/DAY;return`<tr><td>${x.load_id}</td><td>${when(x.t)}</td><td><b>${f1(x.cake_kg)}</b></td><td><span class="pill ${x.biofilter?.suitable?"ok":"warn"}">${x.biofilter?.suitable?"YES":"NO"}</span></td><td>${x.dispatched_at?'<span class="pill ok">DISPATCHED</span>':f1(Math.max(0,dl))+" d left"}</td></tr>`}).join("")}</table>`:'<div class="empty">No sludge records yet. Click “Finish load” in the inspector.</div>'}</div>
+ </div>`;
+ const rec=docs.slice(0,12).reverse(),cs=k=>sum(docs.map(x=>x.composition_kg||{}),k);
+ charts.push(new Chart($("c1"),{type:"bar",data:{labels:rec.map(x=>x.load_id.slice(-7)),datasets:[{data:rec.map(x=>+f1(x.cake_kg)),backgroundColor:rec.map(x=>x.dispatched_at?"#bbb":"#000"),borderRadius:8}]},options:{plugins:{legend:{display:false}},scales:{x:{...axis,grid:{display:false}},y:{...axis,title:{display:true,text:"kg (grey = dispatched)",color:"#000"}}}}}));
+ charts.push(new Chart($("c2"),{type:"doughnut",data:{labels:["TSS","Fe(OH)₃","Oil","Polymer"],datasets:[{data:["tss","fe_oh3","oil","polymer"].map(cs),backgroundColor:["#000","#777","#fbbf24","#ccc"],borderColor:"#fff"}]},options:{plugins:{legend:{labels:{color:"#000"}}}}}))}
+</script></body>
+
+<nav class="glass-nav" aria-label="Bottom Navigation">
+  <a href="/index" class="glass-nav__item" data-target="index.html">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 10.5L12 3l9 7.5" />
+      <path d="M5 9.5V19a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+    </svg>
+    <span class="glass-nav__label">Home</span>
+  </a>
+
+  <a href="sludge.html" class="glass-nav__item" data-target="sludge.html">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3.5c-4.4 5.2-6.8 8.5-6.8 11.7a6.8 6.8 0 0 0 13.6 0c0-3.2-2.4-6.5-6.8-11.7z" />
+      <path d="M8.5 15.5a3.8 3.8 0 0 0 3.2 2.2" />
+    </svg>
+    <span class="glass-nav__label">Sludge</span>
+  </a>
+
+  <a href="water.html" class="glass-nav__item" data-target="water.html">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3.5c-4.4 5.2-6.8 8.5-6.8 11.7a6.8 6.8 0 0 0 13.6 0c0-3.2-2.4-6.5-6.8-11.7z" />
+      <path d="M9.5 13.5c.8-.7 1.7-.7 2.5 0s1.7.7 2.5 0" />
+    </svg>
+    <span class="glass-nav__label">Water</span>
+  </a>
+
+  <a href="location.html" class="glass-nav__item" data-target="location.html">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 21s-6.5-5.7-6.5-11.2a6.5 6.5 0 1 1 13 0C18.5 15.3 12 21 12 21z" />
+      <circle cx="12" cy="9.8" r="2.2" />
+    </svg>
+    <span class="glass-nav__label">Location</span>
+  </a>
+
+  <a href="inspector.html" class="glass-nav__item" data-target="inspector.html">
+    <svg class="glass-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+      <path d="M8.8 11l1.5 1.5 3-3" />
+    </svg>
+    <span class="glass-nav__label">Inspector</span>
+  </a>
+</nav>
+
+<style>
+  .glass-nav {
+    --gn-bg: rgba(255, 255, 255, 0.72);
+    --gn-border: rgba(255, 255, 255, 0.65);
+    --gn-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --gn-text: rgba(28, 28, 30, 0.58);
+    --gn-active: #007aff;
+    --gn-pill: rgba(0, 122, 255, 0.12);
+
+    position: fixed;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 9999px;
+
+    background: var(--gn-bg);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--gn-border);
+    box-shadow: var(--gn-shadow);
+
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .glass-nav {
+      --gn-bg: rgba(28, 28, 30, 0.72);
+      --gn-border: rgba(255, 255, 255, 0.14);
+      --gn-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --gn-text: rgba(235, 235, 245, 0.56);
+      --gn-active: #0a84ff;
+      --gn-pill: rgba(10, 132, 255, 0.18);
+    }
+  }
+
+  .glass-nav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 60px;
+    padding: 7px 12px;
+    border-radius: 9999px;
+    text-decoration: none;
+    color: var(--gn-text);
+    transition: color 0.2s ease, background-color 0.2s ease, transform 0.18s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  .glass-nav__item:hover {
+    color: var(--gn-active);
+  }
+
+  .glass-nav__item:active {
+    transform: scale(0.94);
+  }
+
+  .glass-nav__item.is-active {
+    color: var(--gn-active);
+    background: var(--gn-pill);
+  }
+
+  .glass-nav__icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .glass-nav__label {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+
+  @media (max-width: 400px) {
+    .glass-nav {
+      gap: 2px;
+      padding: 5px;
+    }
+
+    .glass-nav__item {
+      min-width: 52px;
+      padding: 7px 8px;
+    }
+
+    .glass-nav__label {
+      font-size: 10px;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const nav = document.querySelector('.glass-nav');
+    if (!nav) return;
+
+    const items = nav.querySelectorAll('.glass-nav__item');
+    const path = window.location.pathname;
+    const file = path.split('/').pop() || 'index.html';
+
+    items.forEach((item) => {
+      const target = item.getAttribute('data-target');
+      const isHome = target === '/index' && (path === '/' || path === '/index' || file === 'index.html');
+      const isPage = target && file === target;
+
+      if (isHome || isPage) {
+        item.classList.add('is-active');
+        item.setAttribute('aria-current', 'page');
+      }
+
+      item.addEventListener('click', (e) => {
+        if (!target) return;
+        e.preventDefault();
+        window.location.href = target;
+      });
+    });
+  })();
+</script></html></html>

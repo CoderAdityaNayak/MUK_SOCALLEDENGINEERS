@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muk · Disposal</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fafafa;color:#000;font:400 14px Montserrat,system-ui,sans-serif}
+b,h1,h3,th,button{font-weight:700}
+nav{display:flex;gap:8px;padding:14px 24px;background:#fff;border-bottom:1.5px solid #e5e5e5;align-items:center;flex-wrap:wrap}
+nav b{margin-right:12px;font-size:16px}nav a{padding:7px 16px;border-radius:99px;color:#000;text-decoration:none;border:1.5px solid #e5e5e5}nav a.on{background:#000;color:#fff;border-color:#000}
+main{padding:22px 24px 60px;max-width:1200px;margin:auto}
+h1{font-size:22px;margin:0 0 6px}.lead{opacity:.65;margin:0 0 16px;max-width:75ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px}
+.card{background:#fff;border:1.5px solid #e5e5e5;border-radius:20px;padding:18px;overflow-x:auto}
+.card h3{margin:0 0 12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.big{font-size:30px;font-weight:800;line-height:1.1}.sub{opacity:.6;margin-top:4px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1px solid #e5e5e5;text-align:left;font-size:13px;vertical-align:top}
+.pill{padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;display:inline-block;white-space:nowrap}
+.ok{background:#22c55e}.warn{background:#fbbf24}.bad{background:#ef4444}.dk{background:#000;color:#fff}
+input,select{font:inherit;border:1.5px solid #000;border-radius:12px;padding:8px;width:100%;background:#fff;color:#000}
+label{display:block;font-size:12px;margin:8px 0 3px;font-weight:700}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-weight:700;background:#000;color:#fff;border:0;border-radius:99px;padding:10px 18px;cursor:pointer}
+button.g{background:#fff;color:#000;border:1.5px solid #000;padding:6px 12px;font-size:12px}
+.empty{padding:20px;text-align:center;opacity:.6}.note{opacity:.65;font-size:12px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#000;color:#fff;padding:10px 18px;border-radius:99px;font-weight:700;z-index:9}
+details{margin-top:12px}summary{cursor:pointer;font-weight:700}
+</style></head><body>
+<nav><b>ETP</b><a href="index.html">Home</a><a href="inspector.html">Inspector</a><a href="water.html">Water</a><a href="sludge.html">Sludge</a><a href="location.html">Locations</a><a href="request.html">Requests</a><a href="analysis.html">Analysis</a><a href="disposal.html" class="on">Disposal</a></nav>
+<main>
+<h1>Sludge disposal booking</h1>
+<p class="lead">Book a slot at an authorised disposal site. Only sites with an authorisation number can be booked. Sludge leaves your stock only when you confirm the delivery.</p>
+<div class="kpis" id="kpis"><div class="empty">Loading…</div></div>
+<div class="grid">
+ <div class="card"><h3>Book a slot</h3>
+  <label>Disposal site *</label><select id="s_site" onchange="fillSlots()"></select>
+  <div class="row"><div><label>Date *</label><input id="s_date" type="date" onchange="fillSlots()"></div><div><label>Time slot *</label><select id="s_slot"></select></div></div>
+  <div class="row"><div><label>Quantity (kg) *</label><input id="s_qty" type="number" min="0" step="any"></div><div><label>Vehicle number *</label><input id="s_veh" placeholder="KA-19-XXXX"></div></div>
+  <div class="row"><div><label>Transporter authorisation no.</label><input id="s_auth"></div><div><label>Waste category</label><input id="s_cat" value="Chemical sludge from wastewater treatment"></div></div>
+  <p class="note" id="availnote"></p>
+  <p><button onclick="book()">Book slot</button></p></div>
+ <div class="card"><h3>Disposal sites</h3><div id="sites"></div>
+  <details><summary>Add a site</summary>
+   <label>Site name *</label><input id="a_name">
+   <div class="row"><div><label>Area</label><input id="a_area" placeholder="e.g. Mangaluru"></div><div><label>Type</label><select id="a_type"><option>Secure landfill (TSDF)</option><option>Cement co-processing</option><option>Authorised recycler</option></select></div></div>
+   <div class="row"><div><label>Authorisation no. *</label><input id="a_lic"></div><div><label>Capacity per day (kg) *</label><input id="a_cap" type="number" min="0"></div></div>
+   <p><button onclick="addSite()">Add site</button> <button class="g" onclick="seedSites()">Add 3 demo sites</button></p>
+   <p class="note">Demo sites are placeholders. Replace them with sites from the State Pollution Control Board's authorised list.</p></details></div>
+</div>
+<div class="card"><h3>Bookings</h3><div id="bks"></div></div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const FIREBASE={apiKey:"AIzaSyCeFqZ2VF1E1YK02_eBcwK200iSjF6zQ4I",authDomain:"comedykars.firebaseapp.com",projectId:"comedykars",storageBucket:"comedykars.firebasestorage.app",messagingSenderId:"675523820493",appId:"1:675523820493:web:f39e101544c0f973b82284"};
+const db=(firebase.initializeApp(FIREBASE),firebase.firestore());
+const $=id=>document.getElementById(id),f1=x=>(+x).toFixed(1),DAY=864e5,sum=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=t=>{const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3500)};
+const SLOTS=["09:00–11:00","11:00–13:00","14:00–16:00","16:00–18:00"];
+const cfg=()=>JSON.parse(localStorage.getItem("bay")||'{"cap":5000,"max":90}');
+let sites=[],bks=[],docs=[];
+$("s_date").min=$("s_date").value=new Date(Date.now()+DAY).toISOString().slice(0,10);
+const err=e=>$("kpis").innerHTML=`<div class="card">Firestore error: ${esc(e.message)}</div>`;
+db.collection("disposal_sites").onSnapshot(s=>{sites=s.docs.map(x=>({id:x.id,...x.data()}));refresh()},err);
+db.collection("disposal_bookings").onSnapshot(s=>{bks=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.date+b.slot)<(a.date+a.slot)?-1:1);refresh()},err);
+db.collection("sludge").onSnapshot(s=>{docs=s.docs.map(x=>({id:x.id,ref:x.ref,...x.data(),t:new Date(x.data().at)}));refresh()},err);
+
+const stock=()=>docs.filter(x=>!x.dispatched_at).sort((a,b)=>a.t-b.t);
+const booked=()=>bks.filter(b=>b.status==="booked");
+const availKg=()=>Math.max(0,sum(stock(),x=>x.cake_kg)-sum(booked(),b=>b.quantity_kg));
+
+function refresh(){
+ const st=stock(),C=cfg(),old=st.length?st[0].t:null,left=old?C.max-(Date.now()-old)/DAY:null,
+  pc=left==null?["ok","NO STOCK"]:left<=7?["bad","URGENT"]:left<=21?["warn","SOON"]:["ok","OK"];
+ $("kpis").innerHTML=[
+  ["Cake ready to dispose",f1(availKg())+" kg",st.length+" batches in storage, minus booked"],
+  ["Booked, not yet disposed",f1(sum(booked(),b=>b.quantity_kg))+" kg",booked().length+" bookings"],
+  ["Days before storage limit",left==null?"–":Math.floor(Math.max(0,left))+` <span class="pill ${pc[0]}" style="font-size:12px">${pc[1]}</span>`,"limit "+C.max+" days from oldest batch"],
+  ["Disposed so far",f1(sum(bks.filter(b=>b.status==="disposed"),b=>b.disposed_kg))+" kg",bks.filter(b=>b.status==="disposed").length+" confirmed deliveries"]
+ ].map(k=>`<div class="card"><h3>${k[0]}</h3><div class="big">${k[1]}</div><div class="sub">${k[2]}</div></div>`).join("");
+ fillSites();fillSlots();
+ $("availnote").textContent="Available to book: "+f1(availKg())+" kg";
+ $("sites").innerHTML=sites.length?`<table><tr><th>Site</th><th>Authorisation</th><th>Per day</th></tr>${sites.map(s=>`<tr><td><b>${esc(s.name)}</b>${s.demo?' <span class="pill warn">DEMO</span>':""}<br><small>${esc(s.type)}${s.area?" · "+esc(s.area):""}</small></td><td>${s.licence_no?esc(s.licence_no):'<span class="pill bad">MISSING</span>'}</td><td>${f1(s.capacity_kg_day||0)} kg</td></tr>`).join("")}</table>`:'<div class="empty">No sites yet. Add one, or add the 3 demo sites.</div>';
+ $("bks").innerHTML=bks.length?`<table><tr><th>Date and slot</th><th>Site</th><th>Quantity</th><th>Vehicle</th><th>Manifest no.</th><th>Status</th><th></th></tr>${bks.map(b=>{const sc={booked:"warn",disposed:"ok",cancelled:"bad"}[b.status]||"";
+  return `<tr><td><b>${esc(b.date)}</b><br><small>${esc(b.slot)}</small></td><td>${esc(b.site_name)}<br><small>${esc(b.licence_no)}</small></td><td><b>${f1(b.quantity_kg)} kg</b>${b.disposed_kg?`<br><small>${f1(b.disposed_kg)} kg removed from stock</small>`:""}</td><td>${esc(b.vehicle_no)}</td><td>${esc(b.manifest_no)}</td><td><span class="pill ${sc}">${esc(b.status).toUpperCase()}</span></td>
+  <td>${b.status==="booked"?`<button class="g" onclick="dispose('${b.id}')">Confirm delivery</button> <button class="g" onclick="cancelBk('${b.id}')">Cancel</button>`:""}</td></tr>`}).join("")}</table>`:'<div class="empty">No bookings yet.</div>';
+}
+function fillSites(){const keep=$("s_site").value;
+ $("s_site").innerHTML='<option value="">Select…</option>'+sites.map(s=>`<option value="${s.id}" ${s.licence_no?"":"disabled"}>${esc(s.name)} · ${esc(s.type)}${s.licence_no?"":" (no authorisation no.)"}</option>`).join("");
+ if(keep&&sites.find(s=>s.id===keep))$("s_site").value=keep}
+function fillSlots(){const keep=$("s_slot").value,site=$("s_site").value,date=$("s_date").value,
+ taken=booked().filter(b=>b.site_id===site&&b.date===date).map(b=>b.slot);
+ $("s_slot").innerHTML=SLOTS.map(x=>`<option value="${x}" ${taken.includes(x)?"disabled":""}>${x}${taken.includes(x)?" (taken)":""}</option>`).join("");
+ if(keep&&!taken.includes(keep))$("s_slot").value=keep}
+
+async function book(){const site=sites.find(s=>s.id===$("s_site").value),date=$("s_date").value,slot=$("s_slot").value,q=parseFloat($("s_qty").value),veh=$("s_veh").value.trim();
+ if(!site)return toast("Select a disposal site");
+ if(!site.licence_no)return toast("This site has no authorisation number");
+ if(!date||date<new Date().toISOString().slice(0,10))return toast("Pick today or a future date");
+ if(!slot)return toast("All slots on this date are taken");
+ if(!(q>0))return toast("Enter a quantity");
+ if(q>availKg())return toast("Only "+f1(availKg())+" kg is available to book");
+ if(!veh)return toast("Enter the vehicle number");
+ const used=sum(booked().filter(b=>b.site_id===site.id&&b.date===date),b=>b.quantity_kg);
+ if(site.capacity_kg_day&&used+q>site.capacity_kg_day)return toast("Site capacity is "+f1(site.capacity_kg_day)+" kg per day; "+f1(Math.max(0,site.capacity_kg_day-used))+" kg left on this date");
+ await db.collection("disposal_bookings").add({site_id:site.id,site_name:site.name,licence_no:site.licence_no,date,slot,quantity_kg:q,vehicle_no:veh,transporter_auth_no:$("s_auth").value.trim(),category:$("s_cat").value.trim(),
+  manifest_no:"MUK-"+date.replace(/-/g,"")+"-"+Math.floor(100+Math.random()*900),status:"booked",created_at:new Date().toISOString()});
+ $("s_qty").value="";$("s_veh").value="";toast("Slot booked")}
+const cancelBk=id=>confirm("Cancel this booking?")&&db.collection("disposal_bookings").doc(id).update({status:"cancelled"});
+async function dispose(id){const b=bks.find(x=>x.id===id),take=[];let got=0;
+ for(const x of stock()){if(got>=b.quantity_kg)break;take.push(x);got+=+x.cake_kg||0}
+ if(got<b.quantity_kg)return toast("Not enough cake in stock for "+f1(b.quantity_kg)+" kg");
+ if(!confirm("Confirm the truck delivered "+f1(b.quantity_kg)+" kg to "+b.site_name+"? This removes "+take.length+" whole batch(es), "+f1(got)+" kg, from stock."))return;
+ const w=db.batch(),at=new Date().toISOString();take.forEach(x=>w.update(x.ref,{dispatched_at:at,dispatched_to:id}));
+ w.update(db.collection("disposal_bookings").doc(id),{status:"disposed",disposed_at:at,disposed_kg:+got.toFixed(1)});await w.commit();toast("Delivery confirmed")}
+async function addSite(){const n=$("a_name").value.trim(),c=parseFloat($("a_cap").value);
+ if(!n||!(c>0))return toast("Enter a site name and daily capacity");
+ await db.collection("disposal_sites").add({name:n,area:$("a_area").value.trim(),type:$("a_type").value,licence_no:$("a_lic").value.trim(),capacity_kg_day:c,created_at:new Date().toISOString()});
+ ["a_name","a_area","a_lic","a_cap"].forEach(i=>$(i).value="");toast("Site added")}
+async function seedSites(){const b=db.batch(),t=new Date().toISOString();
+ [["Demo secure landfill (TSDF)","Secure landfill (TSDF)","DEMO-AUTH-001",3000],["Demo cement co-processing unit","Cement co-processing","DEMO-AUTH-002",2000],["Demo authorised recycler","Authorised recycler","DEMO-AUTH-003",1500]]
+  .forEach(s=>b.set(db.collection("disposal_sites").doc(),{name:s[0],type:s[1],area:"Mangaluru region",licence_no:s[2],capacity_kg_day:s[3],demo:true,created_at:t}));
+ await b.commit();toast("Demo sites added")}
+</script></body></html>
